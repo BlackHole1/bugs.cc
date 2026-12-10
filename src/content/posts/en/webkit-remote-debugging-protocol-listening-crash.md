@@ -1,6 +1,6 @@
 ---
-title: Listen for page crashes with the WebKit remote debugging protocol
-description: Detect page crashes using the Chrome remote interface
+title: "Detect Chrome page crashes with the remote debugging protocol"
+description: "Puppeteer's page.on('error') misses tabs it didn't open. Poll --remote-debugging-port for tabs and listen for Inspector.targetCrashed on each one found."
 date: 2019-04-22T15:51:25+08:00
 tags:
   - javascript
