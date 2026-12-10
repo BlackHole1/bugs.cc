@@ -1,6 +1,6 @@
 ---
-title: Pitfalls of requesting camera and microphone permission for an Electron app on macOS
-description: Starting with macOS 10.14, tighter privacy rules can make Electron apps crash when they use the camera or microphone
+title: "Electron on macOS: request camera and microphone permission"
+description: "Why an Electron app crashes using the camera or mic on macOS 10.14+, and the electron-builder hardenedRuntime, entitlements and Info.plist keys that fix it."
 date: 2019-10-23T09:55:00+08:00
 tags:
   - electron

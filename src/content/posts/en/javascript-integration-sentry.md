@@ -1,6 +1,6 @@
 ---
-title: Integrating Sentry with JavaScript
-description: Integrating Sentry in React, plus a brief look at how it works
+title: "Integrating Sentry with React and Electron"
+description: "A 2018 walkthrough: catch React errors with raven-js, upload source maps, send Electron crash minidumps to Sentry, and how Sentry matches source maps."
 date: 2018-08-24T09:16:33+08:00
 tags:
   - javascript

@@ -1,5 +1,6 @@
 ---
-title: "Switch Kernel for Fedora(40)"
+title: "How to downgrade and set the default kernel on Fedora 40"
+description: "Fix a kernel and kernel-headers mismatch on Fedora 40: install an older kernel with koji, try it once with grub2-reboot, then set it as default with grubby."
 date: 2024-05-11T14:08:23+08:00
 tags:
   - fedora

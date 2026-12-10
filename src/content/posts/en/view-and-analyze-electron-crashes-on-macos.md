@@ -1,5 +1,6 @@
 ---
-title: View and analyze Electron crashes on macOS
+title: "Find and analyze Electron crash dumps (.dmp) on macOS"
+description: "Where Electron stores Crashpad .dmp crash reports on macOS, and how to read them with breakpad's minidump_stackwalk or with lldb and Electron's dSYM files."
 date: 2024-10-15T20:56:19+08:00
 tags:
   - electron
