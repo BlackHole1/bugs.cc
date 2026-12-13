@@ -1,0 +1,28 @@
+---
+import { BUG_HEIGHT, BUG_WIDTH, bugSprite } from '@/lib/bug';
+
+/**
+ * The bug of a post (lib/bug.ts): a pixel sprite drawn from `seed`, the
+ * post's slug, so a post has the same bug in every list, on its own page
+ * and in both languages. Decorative. Styled in global.css (`.bug`), where
+ * the second frame of the legs makes it walk while its row is hovered.
+ */
+export interface Props {
+  seed: string;
+  class?: string | undefined;
+}
+
+const { seed, class: className } = Astro.props;
+const { body, legs } = bugSprite(seed);
+---
+
+<svg
+  class:list={['bug', className]}
+  viewBox={`0 0 ${BUG_WIDTH} ${BUG_HEIGHT}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={body}></path>
+  <path class="bug-legs" d={legs[0]}></path>
+  <path class="bug-legs bug-step" d={legs[1]}></path>
+</svg>

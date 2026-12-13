@@ -23,7 +23,7 @@
   color-scheme: light dark;
 
   /* The page is a grey sheet with a fine grain (--noise below). The things
-     on it (dock, cards, code) are one step lighter and framed by a 1px
+     on it (cards, code) are one step lighter and framed by a 1px
      --edge: one level of depth, drawn by the border in both schemes, no
      shadows (a shadow vanishes on the dark page, and soft shadows under
      every card read as a template). --hairline is for dividers. */
@@ -85,26 +85,20 @@
   --underline-ease: var(--ease-out);
   --underline-rest: currentColor;
   /* Small radii: a technical blog, not a toy. Cards, code, images and inputs
-     take --radius; rows, tooltips and inline marks --radius-sm; the dock
-     --radius-dock, which is --radius plus its padding so the buttons inside
-     sit concentrically. */
+     take --radius; rows and inline marks --radius-sm. */
   --radius: 6px;
   --radius-sm: 4px;
-  --radius-dock: 10px;
   /* Grain over the page (html background), one tile per scheme. */
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .25 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Bottom dock (Nav.astro). */
-  --dock-item: 40px;
-  --dock-gap: 4px;
-  --dock-pad: 4px;
-  --dock-bottom: 12px;
+  /* The bar at the top of every page (Header.astro), which stays there. */
+  --header-h: 3.25rem;
   /* Table of contents fixed at the left edge of the viewport (>= 1220px):
      list width, distance from the viewport edge, minimum gap to the body
      column, and distance from the top (roughly the article title). */
   --toc-width: 200px;
   --toc-edge: 1.25rem;
   --toc-gap: 1rem;
-  --toc-top: 5rem;
+  --toc-top: 6.5rem;
   /* Sidenotes (typography.css, Sidenotes.astro): on >= 1280px the footnotes
      become a column in the right margin, `--sidenote-gap` from the reading
      column and at most `--sidenote-width` wide (242px at 1280px, the full
@@ -139,13 +133,6 @@
   }
 }
 
-@media (max-width: 400px) {
-  :root {
-    --dock-item: 38px;
-    --dock-gap: 4px;
-  }
-}
-
 @view-transition {
   navigation: auto;
 }
@@ -158,8 +145,11 @@
 
 html {
   background: var(--noise) var(--bg);
-  /* Focus and in-page jumps stop above the dock (WCAG 2.4.11, technique C43). */
-  scroll-padding-bottom: calc(var(--dock-item) + 2 * var(--dock-pad) + var(--dock-bottom) + 1rem);
+  /* Focus and in-page jumps stop below the bar (WCAG 2.4.11, technique C43). */
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* A short page (tags, search) has no scrollbar: keep its column where the
+     long pages have theirs, or the bar jumps sideways between pages. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -185,10 +175,7 @@ html {
 }
 
 body {
-  margin: 0 auto;
-  padding: var(--gutter);
-  /* `--width` of content plus the gutters (content-box like the old site). */
-  max-width: calc(var(--width) + 2 * var(--gutter));
+  margin: 0;
   font-family: var(--font-sans);
   /* 17px on phones (the iOS body size), 18px from tablets up, where the
      blogs of this kind sit (bun 17, joshwcomeau 18, swyx 18, lea 17.6). Set
@@ -278,20 +265,55 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
   border: 0;
 }
 
-/* Header: the avatar and the site name at the start of the column, on the
-   same edge as the text; the navigation lives in the dock at the bottom
-   (below). */
+/* The page column: the header's content, the main landmark and the footer
+   share it, so every page has the same two edges. */
+.site-header-inner,
+main,
+.site-footer {
+  box-sizing: content-box;
+  max-width: var(--width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Header (Header.astro): a slim bar that stays at the top of the viewport,
+   the site name on the left and the navigation as plain text on the right.
+   It is the page's own colour and grain, so at the top of a page it is not
+   seen as a bar at all; a hairline under it fades in once the page has
+   scrolled (`--header-edge`, scroll-driven where supported, always there
+   otherwise). On a post it also carries the post's title, which comes in
+   after the name once the real title has scrolled out of sight, and a line
+   along its lower edge that fills as the post is read. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--noise) var(--bg);
+  view-transition-name: site-header;
+}
+
+.site-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--edge);
+}
+
+.site-header-inner {
   display: flex;
-  margin: 0.5rem 0 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--header-h);
 }
 
 .site-title {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.6rem;
   min-height: var(--tap);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.2;
   color: var(--heading);
@@ -303,8 +325,8 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
 /* The avatar as site logo (Header.astro), decorative next to the site name. */
 .site-logo {
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   margin: 0;
   border-radius: 50%;
   object-fit: cover;
@@ -316,72 +338,40 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
   transform: scale(var(--press));
 }
 
-/* Dock: the site navigation as a floating toolbar at the bottom of the
-   viewport, in reach of the thumb on a phone (wxad.design). Flat icon
-   buttons on a solid surface with an --edge, no blur, no gradient; the
-   label of each is a tooltip above it (the visible text of the link, so it
-   is also the accessible name), shown on hover and on keyboard focus. The
-   current page's button is lightly filled. On a fine pointer the icons
-   grow towards the cursor (Nav.astro sets `--s` on each button); only the
-   glyph scales, inside its fixed button, so the buttons and their fills
-   stay in the bar and nothing is laid out again. It comes up from below
-   once per session (`data-revisit`, Base.astro), not on every page. */
+/* The post's title in the bar, after a slash like a path. Hidden until the
+   post's own `<h1>` has left the viewport (the `--post-title` view timeline
+   below); browsers without scroll-driven animations never show it. Not on
+   narrow screens, where the navigation needs the room. */
+.site-context {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: var(--header-h);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-context::before {
+  content: '/';
+  margin-right: 0.75rem;
+  color: var(--edge-strong);
+}
+
 .site-nav {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--dock-bottom) + env(safe-area-inset-bottom, 0px));
-  z-index: 20;
-  translate: -50% 0;
-  padding: var(--dock-pad);
-  font-size: 0.8125rem;
-  user-select: none;
-  -webkit-user-select: none;
+  flex: none;
+  margin-left: auto;
+  font-size: 0.9375rem;
   -webkit-tap-highlight-color: transparent;
-  view-transition-name: site-nav;
-}
-
-/* The bar, a layer behind the buttons (the dock is its stacking context). */
-.site-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-dock);
-  background: var(--surface);
-}
-
-/* The theme switch wipes the whole page (`data-theme-switch`, below): the
-   dock rides in the page snapshot instead of cross-fading on its own. */
-:root[data-theme-switch] .site-nav {
-  view-transition-name: none;
-}
-
-/* Rises into place, fading in a beat after it starts moving (an element
-   that arrives is placed before it is seen). */
-:root:not([data-revisit]) .site-nav {
-  animation:
-    dock-rise var(--dur-slow) var(--ease-out) 0.15s both,
-    dock-fade var(--dur) var(--ease-out) 0.21s both;
-}
-
-@keyframes dock-rise {
-  from {
-    transform: translateY(72px);
-  }
-}
-
-@keyframes dock-fade {
-  from {
-    opacity: 0;
-  }
 }
 
 .site-nav ul {
   display: flex;
-  align-items: flex-end;
-  gap: var(--dock-gap);
-  margin: 0;
+  align-items: center;
+  margin: 0 -0.6rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -391,201 +381,201 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
   margin: 0;
 }
 
-/* Without JavaScript there is no theme toggle, and no empty cell for it. */
-:root:not([data-theme]) .site-nav li:has(> .theme-toggle) {
-  display: none;
-}
-
-/* A hairline between the pages and the switches. */
-.site-nav .dock-divider {
-  align-self: center;
-  width: 1px;
-  height: 28px;
-  margin: 0 4px;
-  background: var(--edge);
-}
-
+/* A text link of the navigation; the icon buttons (search, theme) share the
+   box. Muted until hovered or current. */
 .nav-link {
   position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--dock-item);
-  height: var(--dock-item);
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: var(--tap);
+  padding: 0 0.6rem;
   border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: light-dark(#4a4a4a, #bdbdbd);
+  background: none;
+  color: var(--muted);
   font: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    scale var(--dur) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    scale var(--dur) var(--ease-out);
 }
 
-/* `scale`, not `transform`, so the press composes with the magnification. */
 .nav-link:active {
   scale: var(--press);
 }
 
 @media (hover: hover) {
   .nav-link:hover {
-    background-color: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.05));
     color: var(--heading);
   }
 }
 
-/* The current page: a lightly filled button. */
 .nav-link[aria-current='page'] {
-  background-color: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.08));
   color: var(--heading);
+}
+
+/* The mark under the current page's link. It has a view transition name,
+   so on the way to another page of the navigation it slides to that page's
+   link instead of blinking out and in. */
+.nav-mark {
+  position: absolute;
+  inset: auto 0.6rem 0.55rem;
+  height: 1.5px;
+  background: var(--heading);
+  view-transition-name: nav-mark;
 }
 
 .nav-icon {
   flex: none;
-  width: 1em;
-  height: 1em;
-}
-
-.site-nav .nav-icon {
-  width: 45%;
-  height: 45%;
+  width: 1.125rem;
+  height: 1.125rem;
   pointer-events: none;
-}
-
-/* Magnification: the glyph (the theme toggle's three share one wrapper). */
-.nav-link > .nav-icon,
-.theme-toggle-icons {
-  scale: var(--s, 1);
-  transition: scale var(--dur-fast) var(--ease-out);
-}
-
-/* Tooltip: the link text, or the theme button's name. Placed first, faded in
-   a beat later; leaves by fading first. For links the text is the
-   accessible name, so it is only made transparent, never `display: none`.
-   WCAG 1.4.13: the 10px gap above the button is the tooltip's own
-   transparent border, so the pointer can move from the button onto a
-   shown tooltip without losing it, and Escape hides it (Nav.astro,
-   `data-tips-hidden`) until the pointer leaves or focus moves. */
-.site-nav .link-text,
-.site-nav .lang-switch > span:not(.visually-hidden),
-.theme-toggle::after {
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  padding: 0.3em 0.65em;
-  border-bottom: 10px solid transparent;
-  /* The bottom corners are 10px taller on the outside, so the background
-     (clipped to the padding box) keeps round corners above the border. */
-  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) var(--radius-sm) /
-    var(--radius-sm) var(--radius-sm) calc(var(--radius-sm) + 10px) calc(var(--radius-sm) + 10px);
-  background: light-dark(#1f1f1f, #ececec);
-  background-clip: padding-box;
-  color: light-dark(#f5f5f5, #141414);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  translate: -50% 0;
-  transform: translateY(4px);
-  transform-origin: 50% 100%;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    transform var(--dur) var(--ease-out);
-  /* No underline bar on the tooltips. */
-  background-image: none;
-}
-
-.theme-toggle::after {
-  content: attr(aria-label);
-}
-
-/* Narrow screens: the last button's tooltip (the longest label) hangs to
-   the left of its right edge instead of past the viewport. */
-@media (max-width: 520px) {
-  .theme-toggle::after {
-    left: auto;
-    right: 0;
-    translate: none;
-    transform-origin: 100% 100%;
-  }
-}
-
-@media (hover: hover) {
-  .nav-link:hover .link-text,
-  .nav-link:hover > span:not(.visually-hidden, .theme-toggle-icons),
-  .theme-toggle:hover::after {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    transition-delay: 0.21s, 0.15s;
-  }
-
-  /* The theme switch's view transition takes the pointer (and `:hover`)
-     for its duration; the pressed button keeps its label. */
-  :root[data-theme-switch] .theme-toggle::after {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-.nav-link:focus-visible .link-text,
-.nav-link:focus-visible > span:not(.visually-hidden, .theme-toggle-icons),
-.theme-toggle:focus-visible::after {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-  transition-delay: 0.06s, 0s;
-}
-
-.site-nav[data-tips-hidden] .nav-link .link-text,
-.site-nav[data-tips-hidden] .nav-link > span:not(.visually-hidden, .theme-toggle-icons),
-.site-nav[data-tips-hidden] .theme-toggle::after {
-  opacity: 0;
-  pointer-events: none;
-  transition-delay: 0s;
 }
 
 .nav-link:focus-visible {
-  outline-offset: 0;
+  outline-offset: -4px;
   border-radius: var(--radius);
 }
 
 /* The page has no translation: the switch is an inert `aria-disabled` span
    (no href, not focusable; LanguageSwitch.astro says so in its name and title). */
 .lang-switch[aria-disabled='true'] {
-  color: var(--muted);
   opacity: 0.55;
   cursor: default;
+}
+
+.lang-switch[aria-disabled='true']:hover {
+  color: var(--muted);
 }
 
 .lang-switch[aria-disabled='true']:active {
   scale: none;
 }
 
-/* Windows High Contrast and other forced colours replace backgrounds:
-   give the buttons an edge and mark the current page in the system
-   highlight colours instead of the fill. */
-@media (forced-colors: active) {
-  .nav-link {
-    border: 1px solid CanvasText;
+@media (max-width: 479px) {
+  .site-name {
+    display: none;
   }
 
-  .nav-link[aria-current='page'] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
+  .site-nav ul {
+    margin-right: -0.45rem;
+  }
+
+  .nav-link {
+    padding: 0 0.45rem;
+  }
+
+  .nav-mark {
+    inset-inline: 0.45rem;
   }
 }
 
-/* Theme toggle (ThemeToggle.astro): a nav-sized button showing the icon of
-   the current state (sun-and-moon for `auto`, sun for `light`, moon for
-   `dark`). It needs JavaScript, which also sets `data-theme`; without it
+@media (min-width: 720px) {
+  .site-context {
+    display: block;
+    opacity: 0;
+  }
+}
+
+/* The reading line: as wide as the viewport, on the bar's lower edge. */
+.read-progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: none;
+  height: 2px;
+  background: var(--link);
+  transform-origin: 0 50%;
+}
+
+/* Scroll-driven parts of the bar, all decoration: without the feature the
+   hairline is simply always there and the bar shows neither the post's
+   title nor the reading line. */
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  /* Hidden at rest, so a page too short to scroll (no active timeline)
+     looks like any other page at its top. */
+  .site-header::after {
+    opacity: 0;
+    animation: header-edge linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 3rem;
+  }
+
+  /* The post's `<h1>` (typography.css `.post-title`) is the subject of the
+     timeline; the bar is not one of its descendants, so the name is hoisted
+     to the body. The inset is the bar itself: the title is "out" once it is
+     under the bar, not at the very top of the viewport. */
+  body {
+    timeline-scope: --post-title;
+  }
+
+  .post-title {
+    view-timeline: --post-title block;
+    view-timeline-inset: var(--header-h) 0;
+  }
+
+  .site-context {
+    animation: context-in linear both;
+    animation-timeline: --post-title;
+    animation-range: exit 40% exit 100%;
+  }
+
+  .read-progress {
+    display: block;
+    animation: read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes header-edge {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes context-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion keeps the fade and the reading line (both only follow the
+   reader's own scrolling) and drops the slide. */
+@media (prefers-reduced-motion: reduce) {
+  .site-context {
+    animation-name: header-edge;
+  }
+}
+
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Windows High Contrast and other forced colours: the current page keeps a
+   mark, drawn in the system text colour. */
+@media (forced-colors: active) {
+  .nav-mark {
+    background: CanvasText;
+  }
+}
+
+/* Theme toggle (ThemeToggle.astro): a button of the navigation showing the
+   icon of the current state (sun-and-moon for `auto`, sun for `light`, moon
+   for `dark`). It needs JavaScript, which also sets `data-theme`; without it
    nothing is rendered and the page follows the OS through `color-scheme`.
 
    The three icons share one grid cell and the state is a transition: the
@@ -598,14 +588,18 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
    backwards. Nothing animates on first paint: `data-theme` is set before
    the first style computation. The global reduced-motion rule above
    flattens the transition to an instant swap. */
-:root:not([data-theme]) .theme-toggle {
+:root:not([data-theme]) .site-nav li:has(> .theme-toggle) {
   display: none;
+}
+
+.theme-toggle {
+  padding: 0;
 }
 
 .theme-toggle-icons {
   display: grid;
-  width: 45%;
-  height: 45%;
+  width: 1.125rem;
+  height: 1.125rem;
   pointer-events: none;
 }
 
@@ -645,6 +639,78 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
 :root[data-theme='dark'] .theme-toggle-sun {
   opacity: 0;
   transform: rotate(-90deg) scale(0.5);
+}
+
+/* A post's bug (Bug.astro, lib/bug.ts): a pixel sprite in the text colour,
+   two cells to the pixel pair at its list size so every cell lands on whole
+   pixels. The second frame of the legs is hidden until the bug walks: while
+   the pointer is over whatever carries `data-bug-walk` (a list row, the
+   lead post), the two frames alternate. No walking with reduced motion. */
+.bug {
+  flex: none;
+  width: 22px;
+  aspect-ratio: 11 / 9;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+
+.bug-step {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-bug-walk]:hover .bug-legs {
+    animation: bug-walk 0.32s steps(1) infinite;
+  }
+
+  [data-bug-walk]:hover .bug-step {
+    animation-name: bug-walk-step;
+  }
+}
+
+@keyframes bug-walk {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes bug-walk-step {
+  50% {
+    visibility: visible;
+  }
+}
+
+/* Page to page (`@view-transition` above): the bar stays where it is, the
+   rest cross-fades, a little faster out than in. When a post is opened from
+   a list, or the list is come back to, the post's title and its bug travel
+   between the row and the post's heading: Base.astro names the row's two
+   elements `post-title` / `post-bug` for that one navigation, the post page
+   carries the names itself (typography.css). */
+::view-transition-old(root) {
+  animation-duration: 0.14s;
+}
+
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+::view-transition-group(post-title),
+::view-transition-group(post-bug),
+::view-transition-group(nav-mark) {
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* A title is one line in a row and often two as a heading: the two pictures
+   do not line up, so the old one leaves early instead of ghosting behind. */
+::view-transition-old(post-title) {
+  animation-duration: 0.12s;
+}
+
+/* The theme switch wipes the whole page (`data-theme-switch`, below): every
+   named part rides in the page snapshot instead of moving on its own. */
+:root[data-theme-switch] * {
+  view-transition-name: none !important;
 }
 
 /* The page follows the toggle with a wipe: ThemeToggle.astro wraps the
@@ -695,24 +761,39 @@ html:lang(zh) :is(em, i, cite, dfn, blockquote, address) {
 }
 
 main {
-  min-height: 40vh;
+  min-height: 50vh;
+  padding-block: 2.5rem 0;
 }
 
 main:focus {
   outline: none;
 }
 
-/* The footer keeps clear of the dock: its own height plus the dock's. */
+/* Footer: one quiet row on the column's edge, under a hairline. */
 .site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 1.5rem;
-  margin-top: 4rem;
-  padding: 1.5rem 0 calc(var(--dock-item) + 2 * var(--dock-pad) + var(--dock-bottom) + 1.5rem);
-  text-align: center;
+  margin-top: 5rem;
+  padding-block: 0 2rem;
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--edge);
+  list-style: none;
+}
+
+.site-footer li {
+  margin: 0;
+}
+
+/* The licence takes the room that is left, the rest sits at the far edge. */
+.site-footer li:first-child {
+  margin-right: auto;
 }
 
 .site-footer a {
@@ -720,6 +801,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  --underline-rest: transparent;
 }
 
 @media print {
@@ -729,12 +811,15 @@ main:focus {
   }
 
   body {
-    max-width: none;
     color: #000;
   }
 
+  main {
+    max-width: none;
+  }
+
   .skip-link,
-  .site-nav,
+  .site-header,
   .site-footer,
   .toc,
   .post-actions,

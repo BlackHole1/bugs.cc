@@ -2,39 +2,57 @@
 import { Image } from 'astro:assets';
 import avatar from '@/assets/avatar.jpg';
 import Nav from '@/components/Nav.astro';
-import { useTranslations, type Lang } from '@/i18n';
+import { type Lang } from '@/i18n';
+import { SITE } from '@/lib/site';
 import { homeUrl } from '@/lib/url';
 
+/**
+ * The bar at the top of every page (global.css `.site-header`): the avatar
+ * and the author's name as the link home, then the navigation. On a post
+ * (`context`) it also holds the post's title, shown once the post's own
+ * heading has scrolled away, and the reading line; both are decoration
+ * driven by scroll position and hidden from assistive technology.
+ */
 export interface Props {
   lang: Lang;
   currentPath?: string | undefined;
   switchHref?: string | undefined;
   /** The language switch falls back to the other home page (no translation). */
   switchFallback?: boolean | undefined;
+  /** Title of the post being read. */
+  context?: string | undefined;
 }
 
-const { lang, currentPath, switchHref, switchFallback } = Astro.props;
-const t = useTranslations(lang);
+const { lang, currentPath, switchHref, switchFallback, context } = Astro.props;
 ---
 
 <header class="site-header">
-  <a class="site-title" href={homeUrl(lang)} data-astro-prefetch="viewport">
-    <Image
-      class="site-logo"
-      src={avatar}
-      alt=""
-      width={40}
-      height={40}
-      densities={[1, 2]}
-      loading="eager"
-      decoding="async"
+  <div class="site-header-inner">
+    <a class="site-title" href={homeUrl(lang)} data-astro-prefetch="viewport">
+      <Image
+        class="site-logo"
+        src={avatar}
+        alt=""
+        width={24}
+        height={24}
+        densities={[1, 2, 3]}
+        loading="eager"
+        decoding="async"
+      />
+      <span class="site-name link-text">{SITE.author}</span>
+      <span class="visually-hidden">{SITE.title}</span>
+    </a>
+    {context !== undefined && (
+      <p class="site-context" aria-hidden="true">
+        {context}
+      </p>
+    )}
+    <Nav
+      lang={lang}
+      currentPath={currentPath}
+      switchHref={switchHref}
+      switchFallback={switchFallback}
     />
-    <span class="link-text">{t.siteTitle}</span>
-  </a>
-  <Nav
-    lang={lang}
-    currentPath={currentPath}
-    switchHref={switchHref}
-    switchFallback={switchFallback}
-  />
+  </div>
+  {context !== undefined && <div class="read-progress" aria-hidden="true" />}
 </header>

@@ -25,6 +25,8 @@ export interface Props {
   markdown?: string | undefined;
   /** Same page in each language (for hreflang and the language switch). */
   alternates?: Partial<Record<Lang, string>> | undefined;
+  /** Title of the post being read, shown in the header once its heading has scrolled away. */
+  context?: string | undefined;
   /** Preload the code font (only worth it on pages with code blocks). */
   preloadCodeFont?: boolean | undefined;
   publishedTime?: Date | undefined;
@@ -49,6 +51,7 @@ const {
   noindex = false,
   noCanonical = false,
   markdown,
+  context,
 } = Astro.props;
 
 const t = useTranslations(lang);
@@ -80,14 +83,32 @@ const themeScript =
   `if(m)m.content=d?${JSON.stringify(SITE.themeColor.dark)}:${JSON.stringify(SITE.themeColor.light)}})();`;
 
 /**
- * `data-revisit` on `<html>` from the second page of a visit (tab session)
- * on: the entrance animations (dock, home page) play on the first page only,
- * not on every navigation. Set before first paint, like the theme.
+ * The travelling title: when a post is opened from a list (home, posts,
+ * tags, search results are not lists of this kind), the row's title and bug
+ * get the view transition names the post page gives its heading and bug
+ * (typography.css), so the browser moves one into the other; coming back
+ * (history or a link) does the same in reverse. Only the one row involved
+ * is named, and only for that navigation: `pageswap` on the page being
+ * left, `pagereveal` on the page being shown, both before the snapshots
+ * are taken. A page that has a post heading of its own is left alone (post
+ * to post, the two headings already share the name). Needs cross-document
+ * view transitions and the Navigation API; without them, and with reduced
+ * motion (no `viewTransition`), nothing happens.
  */
-const revisitScript =
-  `(function(){try{if(sessionStorage.getItem('visited'))` +
-  `document.documentElement.dataset.revisit='';` +
-  `sessionStorage.setItem('visited','1')}catch(e){}})();`;
+const travelScript =
+  `(function(){if(!('onpagereveal' in window)||!window.navigation)return;` +
+  `var named=[];` +
+  `function clear(){named.forEach(function(e){e.style.viewTransitionName=''});named=[]}` +
+  `function name(e,n){if(e){e.style.viewTransitionName=n;named.push(e)}}` +
+  `function mark(url){clear();if(!url||document.querySelector('[data-post-heading]'))return;` +
+  `var path=new URL(url).pathname,rows=document.querySelectorAll('[data-post]');` +
+  `for(var i=0;i<rows.length;i++){var a=rows[i].querySelector('a[data-post-link]');` +
+  `if(a&&a.pathname===path){name(rows[i].querySelector('[data-post-title]'),'post-title');` +
+  `name(rows[i].querySelector('.bug'),'post-bug');return}}}` +
+  `addEventListener('pageswap',function(e){if(e.viewTransition&&e.activation)mark(e.activation.entry.url)});` +
+  `addEventListener('pagereveal',function(e){var a=navigation.activation;` +
+  `if(!e.viewTransition||!a||!a.from){clear();return}mark(a.from.url);` +
+  `e.viewTransition.finished.then(clear,clear)})})();`;
 ---
 
 <!doctype html>
@@ -112,7 +133,7 @@ const revisitScript =
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content={SITE.themeColor.light} />
     <script is:inline set:html={themeScript} />
-    <script is:inline set:html={revisitScript} />
+    <script is:inline set:html={travelScript} />
     <meta name="generator" content={Astro.generator} />
     <!-- llms.txt v2 discovery: the index that covers this page (llmstxt.org). -->
     <link rel="describedby" type="text/markdown" href={llmsUrl()} />
@@ -130,6 +151,7 @@ const revisitScript =
       currentPath={path}
       switchHref={switchHref}
       switchFallback={switchFallback}
+      context={context}
     />
     <main id="main" tabindex="-1">
       <slot />

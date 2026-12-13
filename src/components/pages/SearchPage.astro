@@ -32,7 +32,9 @@ const path = searchUrl(lang);
   alternates={{ en: searchUrl('en'), zh: searchUrl('zh') }}
   noindex
 >
-  <h1>{t.search.title}</h1>
+  <header class="page-head">
+    <h1>{t.search.title}</h1>
+  </header>
   <form
     class="search-form"
     role="search"

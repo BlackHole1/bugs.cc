@@ -108,8 +108,9 @@ const t = useTranslations(lang);
       root.dataset.theme = theme;
       // The browser's hint follows the override (`light dark` follows the OS).
       if (schemeMeta) schemeMeta.content = theme === 'auto' ? 'light dark' : theme;
-      // The name says what the next press does.
+      // The name (and the tooltip) says what the next press does.
       button.setAttribute('aria-label', label(next(theme)));
+      button.title = label(next(theme));
       if (meta) {
         const scheme = theme === 'auto' ? os() : theme;
         meta.content =

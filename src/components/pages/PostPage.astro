@@ -1,6 +1,7 @@
 ---
 import Forward from '@lucide/astro/icons/forward';
 import { render } from 'astro:content';
+import Bug from '@/components/Bug.astro';
 import JsonLd from '@/components/JsonLd.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import PostMeta from '@/components/PostMeta.astro';
@@ -114,20 +115,24 @@ const breadcrumbs = {
   modifiedTime={post.data.updated}
   tags={post.data.tags}
   markdown={markdownPath}
+  context={post.data.title}
 >
   <JsonLd slot="head" data={jsonLd} />
   <JsonLd slot="head" data={breadcrumbs} />
   <article class="post" aria-labelledby="post-title" data-pagefind-body>
-    <h1 id="post-title" class="post-title">
-      {post.data.title}
-    </h1>
-    <PostMeta
-      lang={lang}
-      date={post.data.date}
-      updated={post.data.updated}
-      readingMinutes={readingTime?.minutes}
-      tags={post.data.tags}
-    />
+    <header class="post-header">
+      <Bug seed={slugOf(post)} class="post-bug" />
+      <h1 id="post-title" class="post-title" data-post-heading>
+        {post.data.title}
+      </h1>
+      <PostMeta
+        lang={lang}
+        date={post.data.date}
+        updated={post.data.updated}
+        readingMinutes={readingTime?.minutes}
+        tags={post.data.tags}
+      />
+    </header>
     {shouldRenderToc(toc) && <TableOfContents lang={lang} entries={toc} />}
     <div class="post-body">
       <Content />

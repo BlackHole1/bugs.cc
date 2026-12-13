@@ -26,7 +26,7 @@ import type { Lang } from '@/i18n/types';
 
 /**
  * Open source projects shown on `/projects/` (`ProjectsPage.astro`), grouped
- * by category and rendered as a card grid like antfu.me/projects: a new
+ * by category and rendered as one row per project under its group label: a new
  * project is one entry in the right group, so the page scales without layout
  * changes. Within a group the array
  * order is the display order (curated, roughly most active first).
