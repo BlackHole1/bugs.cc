@@ -22,6 +22,8 @@ const tags = await getTags(lang);
   path={tagsIndexUrl(lang)}
   alternates={{ en: tagsIndexUrl('en'), zh: tagsIndexUrl('zh') }}
 >
-  <h1>{t.tags.title}</h1>
+  <header class="page-head">
+    <h1>{t.tags.title}</h1>
+  </header>
   {tags.length === 0 ? <p>{t.home.noPosts}</p> : <TagCloud {tags} {lang} showCount />}
 </Base>

@@ -31,6 +31,9 @@ const alternates = {
   path={tagUrl(lang, tag.tag)}
   alternates={alternates}
 >
-  <h1 id="tag-title">{heading}</h1>
+  <header class="page-head">
+    <h1 id="tag-title">{heading}</h1>
+    <p class="page-count">{t.tags.postCount(posts.length)}</p>
+  </header>
   <PostList {posts} {lang} labelledBy="tag-title" />
 </Base>

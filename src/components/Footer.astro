@@ -1,7 +1,7 @@
 ---
 import { useTranslations, type Lang } from '@/i18n';
 import { SITE } from '@/lib/site';
-import { llmsUrl } from '@/lib/url';
+import { feedUrl, llmsUrl } from '@/lib/url';
 
 export interface Props {
   lang: Lang;
@@ -12,21 +12,28 @@ const t = useTranslations(lang);
 ---
 
 <footer class="site-footer">
-  <small>
-    <a href={SITE.license.url} rel="license">
-      <span class="link-text">{SITE.copyright}</span>
-    </a>
-  </small>
-  <small>
-    {t.footer.madeWith.before}{' '}
-    <a href="https://astro.build/">
-      <span class="link-text">Astro</span>
-    </a>
-    {t.footer.madeWith.after && ` ${t.footer.madeWith.after}`}
-  </small>
-  <small>
-    <a href={llmsUrl()} title={t.footer.llms}>
-      <span class="link-text">llms.txt</span>
-    </a>
-  </small>
+  <ul>
+    <li>
+      <a href={SITE.license.url} rel="license">
+        <span class="link-text">{SITE.copyright}</span>
+      </a>
+    </li>
+    <li>
+      <a href={feedUrl(lang)} type="application/rss+xml" data-astro-prefetch="false">
+        <span class="link-text">{t.nav.rss}</span>
+      </a>
+    </li>
+    <li>
+      <a href={llmsUrl()} title={t.footer.llms} data-astro-prefetch="false">
+        <span class="link-text">llms.txt</span>
+      </a>
+    </li>
+    <li>
+      <a href="https://astro.build/">
+        <span class="link-text">
+          {t.footer.madeWith.before} Astro{t.footer.madeWith.after && ` ${t.footer.madeWith.after}`}
+        </span>
+      </a>
+    </li>
+  </ul>
 </footer>

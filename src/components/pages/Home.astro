@@ -1,12 +1,15 @@
 ---
 import { render } from 'astro:content';
+import Bug from '@/components/Bug.astro';
 import JsonLd from '@/components/JsonLd.astro';
+import PostList from '@/components/PostList.astro';
 import Base from '@/layouts/Base.astro';
 import { useTranslations, type Lang } from '@/i18n';
 import { SITE_TIME_ZONE, formatDate, toIsoWithOffset } from '@/lib/dates';
-import { descriptionOf, getPage, getPosts, pathOf } from '@/lib/posts';
+import { descriptionOf, getPage, getPosts, pathOf, slugOf } from '@/lib/posts';
 import { SITE } from '@/lib/site';
 import { absoluteUrl, homeUrl, postsIndexUrl } from '@/lib/url';
+import type { ReadingTime } from '@/plugins/reading-time';
 
 export interface Props {
   lang: Lang;
@@ -15,7 +18,11 @@ export interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const page = await getPage(lang, 'home');
-const recent = (await getPosts(lang)).slice(0, 5);
+// The newest post leads the page; the four before it follow as a list.
+const [latest, ...older] = (await getPosts(lang)).slice(0, 5);
+const latestMinutes = latest
+  ? ((await render(latest)).remarkPluginFrontmatter.readingTime as ReadingTime | undefined)?.minutes
+  : undefined;
 const description = page?.data.description?.trim() || t.siteDescription;
 
 // The home page is the author's profile (Google's ProfilePage markup): the
@@ -89,33 +96,34 @@ const rest = restHtml?.trim() ? restHtml : undefined;
   <JsonLd slot="head" data={profile} />
   <h1 class="visually-hidden">{t.siteTitle}</h1>
   {lead !== undefined && <div class="lead" set:html={lead} />}
-  <section class="recent" aria-labelledby="recent-heading">
-    <div class="section-head">
-      <h2 id="recent-heading">{t.home.recentPosts}</h2>
-      <a class="section-more" href={postsIndexUrl(lang)} data-astro-prefetch="viewport">
-        <span class="link-text">{t.home.allPosts}</span>
-      </a>
-    </div>
-    {recent.length === 0 ? (
-      <p>{t.home.noPosts}</p>
-    ) : (
-      <ul class="entries" lang={t.htmlLang} role="list">
-        {recent.map((post) => (
-          <li class="entry">
-            <time datetime={toIsoWithOffset(post.data.date)}>{formatDate(post.data.date)}</time>
-            <div class="entry-body">
-              <h3 class="entry-title">
-                <a href={pathOf(post)} data-astro-prefetch="viewport">
-                  {post.data.title}
-                </a>
-              </h3>
-              <p class="entry-excerpt">{descriptionOf(post)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    )}
-  </section>
+  {latest === undefined ? (
+    <p>{t.home.noPosts}</p>
+  ) : (
+    <article class="feature" lang={t.htmlLang} data-post data-bug-walk>
+      <p class="feature-meta">
+        <Bug seed={slugOf(latest)} class="feature-bug" />
+        <time datetime={toIsoWithOffset(latest.data.date)}>{formatDate(latest.data.date)}</time>
+        {latestMinutes !== undefined && <span>{t.post.readingTime(latestMinutes)}</span>}
+      </p>
+      <h2 class="feature-title" data-post-title>
+        <a href={pathOf(latest)} data-post-link data-astro-prefetch="viewport">
+          {latest.data.title}
+        </a>
+      </h2>
+      <p class="feature-excerpt">{descriptionOf(latest)}</p>
+    </article>
+  )}
+  {older.length > 0 && (
+    <section class="recent" aria-labelledby="recent-heading">
+      <div class="section-head">
+        <h2 id="recent-heading">{t.home.recentPosts}</h2>
+        <a class="section-more" href={postsIndexUrl(lang)} data-astro-prefetch="viewport">
+          <span class="link-text">{t.home.allPosts}</span>
+        </a>
+      </div>
+      <PostList posts={older} {lang} labelledBy="recent-heading" prefetch="viewport" excerpts />
+    </section>
+  )}
   {(rest !== undefined || Content) && (
     <section class="bio" aria-labelledby="bio-heading">
       <h2 id="bio-heading" class="visually-hidden">
@@ -170,15 +178,105 @@ const rest = restHtml?.trim() ? restHtml : undefined;
 </Base>
 
 <style>
-  /* Hero: the bio's first line, set large on the column's edge. */
+  /* The bio's first line: who is writing, said once, quietly. */
   .lead :global(p) {
-    margin: 0 0 3.5rem;
+    margin: 0 0 3rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+
+  .lead :global(a) {
     color: var(--heading);
-    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
+  }
+
+  /*
+   * The newest post leads the page: its bug and date, the title as the
+   * largest type on the site, then its description. The whole block is the
+   * link's target; pointing at it wakes the bug and underlines the title.
+   */
+  .feature {
+    position: relative;
+    margin: 0 0 3.5rem;
+  }
+
+  .feature-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .feature-meta :global(.feature-bug) {
+    width: 44px;
+    margin-right: 0.15rem;
+    color: var(--heading);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .feature-title {
+    width: fit-content;
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3rem);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
     text-wrap: balance;
+  }
+
+  :global(html:lang(zh)) .feature-title {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Balancing would split a Chinese word across the two lines ("字符 / 串").
+     keep-all breaks only at the spaces these titles put around Latin words
+     and numbers. Wide columns only: on a phone a run of Chinese is often
+     longer than the line, and keeping it whole leaves a stub above it. */
+  @media (min-width: 640px) {
+    :global(html:lang(zh)) .feature-title {
+      word-break: keep-all;
+    }
+  }
+
+  .feature-title a {
+    color: var(--heading);
+    --underline-rest: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .feature-title a::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .feature-title a:focus-visible {
+    outline: none;
+  }
+
+  .feature-title a:focus-visible::after {
+    outline: 2px solid var(--focus);
+  }
+
+  .feature-excerpt {
+    max-width: 36rem;
+    margin: 0;
+    color: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) {
+    .feature:hover :global(.feature-bug) {
+      color: var(--link);
+    }
   }
 
   .section-head {
@@ -186,13 +284,17 @@ const rest = restHtml?.trim() ? restHtml : undefined;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
+    border-top: 1px solid var(--hairline);
+    padding-top: 0.75rem;
   }
 
   .section-head h2 {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
   }
 
   .section-more {
@@ -204,157 +306,55 @@ const rest = restHtml?.trim() ? restHtml : undefined;
   }
 
   /*
-   * Recent posts: the date in a narrow column, a hairline, then the title
-   * and the excerpt (the perpendicular of wxad.design's entries). The whole
-   * entry is the link's target (`::after`); hovering anywhere on it sweeps
-   * the title's underline in. Stacked on phones, the hairline dropped.
-   */
-  .entries {
-    list-style: none;
-    /* Never wider than the gutter (text-only zoom grows the rem). */
-    margin: 0 calc(-1 * min(1rem, var(--gutter)));
-    padding: 0;
-  }
-
-  .entry {
-    position: relative;
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: 0 1.5rem;
-    margin: 0;
-    padding: 1.1rem 1rem;
-  }
-
-  .entry-body {
-    padding-left: 1.5rem;
-    border-left: 1px solid var(--hairline);
-    min-width: 0;
-  }
-
-  .entry time {
-    padding-top: 0.2em;
-    font-size: 0.9375rem;
-    white-space: nowrap;
-  }
-
-  .entry-title {
-    margin: 0 0 0.35rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    /* Not the headings' `balance`: it broke short CJK titles mid-word. */
-    text-wrap: pretty;
-  }
-
-  .entry-title a {
-    color: var(--heading);
-    --underline-rest: transparent;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .entry-title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-sm);
-  }
-
-  .entry-title a:focus-visible {
-    outline: none;
-  }
-
-  .entry-title a:focus-visible::after {
-    outline: 2px solid var(--focus);
-  }
-
-  .entry-excerpt {
-    display: -webkit-box;
-    margin: 0;
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-
-  @media (max-width: 639px) {
-    .entry {
-      grid-template-columns: 1fr;
-    }
-
-    .entry time {
-      padding: 0 0 0.25rem;
-    }
-
-    .entry-body {
-      padding-left: 0;
-      border-left: 0;
-    }
-  }
-
-  /*
-   * Profile card: the rest of the bio (`### Contact` + list, ...) laid out
-   * as label and value columns on a framed surface, a hairline between
-   * groups. Plain CSS over the Markdown: headings take the first column,
-   * lists the second.
+   * Profile: the rest of the bio (`### Contact` + list, ...) laid out as
+   * label and value columns, a hairline above each group. Plain CSS over
+   * the Markdown: headings take the first column, lists the second.
    */
   .bio {
     display: grid;
-    grid-template-columns: fit-content(7rem) minmax(0, 1fr);
-    gap: 0 1.5rem;
-    margin-top: 3.5rem;
-    padding: 0.5rem 1.5rem;
-    border: 1px solid var(--edge);
-    border-radius: var(--radius);
-    background: var(--surface);
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    margin-top: 2.5rem;
     font-size: 0.9375rem;
   }
 
-  .bio :global(:is(h2, h3)) {
+  .bio :global(:is(h2, h3):not(.visually-hidden)) {
     grid-column: 1;
     margin: 0;
-    padding: 1rem 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--hairline);
     color: var(--muted);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.6;
+    letter-spacing: 0;
   }
 
   .bio :global(ul) {
     grid-column: 2;
     margin: 0;
-    padding: 1rem 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--hairline);
     /* An empty marker rather than `none`: Safari drops the list role of
        lists with `list-style: none`. */
     list-style-type: '';
-  }
-
-  .bio :global(:is(h2, h3):not(.visually-hidden, #bio-heading + *)),
-  .bio :global(:is(h2, h3):not(.visually-hidden, #bio-heading + *) + ul) {
-    border-top: 1px solid var(--hairline);
   }
 
   .bio :global(li + li) {
     margin-top: 0.2em;
   }
 
-  @media (max-width: 479px) {
+  @media (max-width: 559px) {
     .bio {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .bio :global(:is(h2, h3)) {
+    .bio :global(:is(h2, h3):not(.visually-hidden)) {
       padding-bottom: 0;
     }
 
     .bio :global(ul) {
       grid-column: 1;
-      padding-top: 0.25rem;
-    }
-
-    .bio :global(:is(h2, h3):not(.visually-hidden, #bio-heading + *) + ul) {
+      padding: 0.25rem 0 0.9rem;
       border-top: 0;
     }
   }

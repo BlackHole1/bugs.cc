@@ -31,28 +31,74 @@ for (const post of posts) {
   path={postsIndexUrl(lang)}
   alternates={{ en: postsIndexUrl('en'), zh: postsIndexUrl('zh') }}
 >
-  <h1>{t.posts.title}</h1>
+  <header class="page-head">
+    <h1>{t.posts.title}</h1>
+    {posts.length > 0 && <p class="page-count">{t.tags.postCount(posts.length)}</p>}
+  </header>
   {posts.length === 0 && <p>{t.home.noPosts}</p>}
   {[...byYear].map(([year, group]) => (
     <section class="year" aria-labelledby={`year-${year}`}>
       <h2 id={`year-${year}`} class="year-heading">
         {year}
       </h2>
-      <PostList posts={group} {lang} labelledBy={`year-${year}`} />
+      <PostList posts={group} {lang} labelledBy={`year-${year}`} shortDates />
     </section>
   ))}
-  {tags.length > 0 && <TagCloud {tags} {lang} />}
+  {tags.length > 0 && (
+    <section class="tags" aria-labelledby="tags-heading">
+      <h2 id="tags-heading" class="year-heading">
+        {t.tags.title}
+      </h2>
+      <TagCloud {tags} {lang} />
+    </section>
+  )}
 </Base>
 
 <style>
+  /*
+   * The year once, in a narrow column at the left of its posts, where it
+   * stays under the header while its posts scroll past; the rows carry the
+   * month and day only. On phones the year is a small heading above its
+   * rows.
+   */
+  .year,
+  .tags {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: start;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+  }
+
   .year-heading {
-    margin: 1.25em 0 0.25em;
-    font-size: 1.0625rem;
+    position: sticky;
+    top: calc(var(--header-h) + 0.75rem);
+    margin: 0;
+    padding: 0.6rem 0;
     color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .year:first-of-type .year-heading {
-    margin-top: 0.5em;
+  .year :global(.post-list) {
+    margin-bottom: 0.75rem;
+  }
+
+  .tags :global(.tag-cloud) {
+    margin: 0.1rem 0 0;
+  }
+
+  @media (max-width: 559px) {
+    .year,
+    .tags {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .year-heading {
+      position: static;
+      padding-bottom: 0;
+    }
   }
 </style>

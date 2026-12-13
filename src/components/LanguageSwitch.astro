@@ -1,5 +1,4 @@
 ---
-import Languages from '@lucide/astro/icons/languages';
 import { otherLang, useTranslations, type Lang } from '@/i18n';
 import { homeUrl } from '@/lib/url';
 
@@ -11,8 +10,8 @@ import { homeUrl } from '@/lib/url';
  * so a screen reader user who does not know the target language still
  * understands it (the hidden spans start with a space so the accessible name
  * reads `中文 (Chinese)`, not `中文(Chinese)`: inline text nodes are
- * concatenated as-is); a Lucide `languages` icon instead of a flag. `hreflang`
- * and `lang` carry the BCP 47 tag of the target (`en` / `zh-Hans`).
+ * concatenated as-is); no flag, no icon. `hreflang` and `lang` carry the
+ * BCP 47 tag of the target (`en` / `zh-Hans`).
  *
  * With `fallback` (a page that has no translation) nothing is linked: the
  * switch renders as an inert `aria-disabled` `<span>` with the same label,
@@ -43,7 +42,6 @@ const tOther = useTranslations(other);
     title={t.nav.noTranslation}
     aria-disabled="true"
   >
-    <Languages class="nav-icon" size={16} aria-hidden="true" focusable="false" />
     <span>{tOther.nativeName}</span>
     {/* Leading spaces: inline spans concatenate without a separator in the accessible name. */}
     <span class="visually-hidden" lang={t.htmlLang}>
@@ -59,8 +57,7 @@ const tOther = useTranslations(other);
     lang={tOther.htmlLang}
     data-astro-prefetch="viewport"
   >
-    <Languages class="nav-icon" size={16} aria-hidden="true" focusable="false" />
-    <span class="link-text">{tOther.nativeName}</span>
+    <span>{tOther.nativeName}</span>
     <span class="visually-hidden" lang={t.htmlLang}>
       {' '}
       ({t.languageNames[other]})

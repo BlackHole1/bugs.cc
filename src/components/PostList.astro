@@ -1,11 +1,14 @@
 ---
 /**
- * Flat `date  title` list of posts, one row each, like the old site.
- * Reusable on the posts list, tag pages and the home page.
+ * A list of posts, one row each: the post's bug, its title, optionally its
+ * description, and the date at the far edge. Used on the home page (with
+ * descriptions), the posts index (month and day only: the year is the
+ * group's heading) and the tag pages.
  */
+import Bug from '@/components/Bug.astro';
 import { useTranslations, type Lang } from '@/i18n';
 import { formatDate, toIsoWithOffset } from '@/lib/dates';
-import { pathOf, type Post } from '@/lib/posts';
+import { descriptionOf, pathOf, slugOf, type Post } from '@/lib/posts';
 
 export interface Props {
   posts: Post[];
@@ -14,32 +17,47 @@ export interface Props {
   labelledBy?: string | undefined;
   /** Prefetch strategy of the post links (default: the site-wide hover). */
   prefetch?: 'viewport' | undefined;
+  /** Show each post's description under its title. */
+  excerpts?: boolean | undefined;
+  /** `MM-DD` instead of the full date, for lists grouped by year. */
+  shortDates?: boolean | undefined;
 }
 
-const { posts, lang, labelledBy, prefetch } = Astro.props;
+const { posts, lang, labelledBy, prefetch, excerpts = false, shortDates = false } = Astro.props;
 // The list may sit on a page of the other language (home page bio): tag it
 // with the posts' BCP 47 tag (`en` / `zh-Hans`), not the internal code.
 const t = useTranslations(lang);
+const dateOf = (post: Post) => {
+  const date = formatDate(post.data.date);
+  return shortDates ? date.slice(5) : date;
+};
 ---
 
-<ul class="post-list" lang={t.htmlLang} aria-labelledby={labelledBy}>
+<ul class="post-list" lang={t.htmlLang} aria-labelledby={labelledBy} role="list">
   {posts.map((post) => (
-    <li>
-      <time datetime={toIsoWithOffset(post.data.date)}>{formatDate(post.data.date)}</time>
-      <a href={pathOf(post)} data-astro-prefetch={prefetch}>
-        {post.data.title}
-      </a>
+    <li class="post-row" data-post data-bug-walk>
+      <Bug seed={slugOf(post)} />
+      <div class="post-row-body">
+        <div class="post-row-title" data-post-title>
+          <a href={pathOf(post)} data-post-link data-astro-prefetch={prefetch}>
+            {post.data.title}
+          </a>
+        </div>
+        {excerpts && <p class="post-row-excerpt">{descriptionOf(post)}</p>}
+      </div>
+      <time datetime={toIsoWithOffset(post.data.date)}>{dateOf(post)}</time>
     </li>
   ))}
 </ul>
 
 <style>
   /*
-   * Rows of `date  title`. The whole row is the target (the link's
-   * `::after` covers it: no dead zones between rows, "Web 流畅界面建议");
-   * hovering anywhere on it sweeps the title's underline in. The row bleeds
-   * into its padding so the dates line up with the text column and the
-   * focus ring has room.
+   * The whole row is the target (the link's `::after` covers it: no dead
+   * zones between rows, "Web 流畅界面建议"). Pointing at a row brings it
+   * forward by letting the others step back: they fade a little, its bug
+   * takes the accent and walks, its title gets the underline. The row bleeds
+   * into its padding so the bugs line up with the text column and the focus
+   * ring has room.
    */
   .post-list {
     list-style: none;
@@ -48,43 +66,100 @@ const t = useTranslations(lang);
     margin: 0 calc(-1 * min(0.75rem, var(--gutter))) 1.5rem;
   }
 
-  .post-list li {
+  .post-row {
     position: relative;
-    display: flex;
-    gap: 1em;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.9rem;
     align-items: baseline;
     margin: 0;
-    padding: 0.55em 0.75rem;
+    padding: 0.6rem 0.75rem;
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
 
-  .post-list time {
-    flex: none;
-    font-size: 0.9375rem;
-    white-space: nowrap;
+  /* The bug sits on the first line of the title, whatever the row's height. */
+  .post-row :global(.bug) {
+    align-self: start;
+    margin-top: calc((1.5em - 18px) / 2);
+    color: var(--muted);
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .post-list a {
+  .post-row-title {
+    /* As wide as its text, so the travelling title (Base.astro) is the size
+       of the words, not of the column. */
+    width: fit-content;
+    max-width: 100%;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .post-row-title a {
     color: var(--heading);
+    --underline-rest: transparent;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .post-list a::after {
+  .post-row-title a::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: var(--radius-sm);
   }
 
-  .post-list a:visited {
-    color: var(--muted);
+  .post-row-title a:visited {
+    color: var(--text);
   }
 
-  .post-list a:focus-visible {
+  .post-row-title a:focus-visible {
     outline: none;
   }
 
-  .post-list a:focus-visible::after {
+  .post-row-title a:focus-visible::after {
     outline: 2px solid var(--focus);
     outline-offset: 0;
+  }
+
+  .post-row-excerpt {
+    display: -webkit-box;
+    margin: 0.15rem 0 0.2rem;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .post-row time {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    /* Across the whole page, so the year groups of the index dim together. */
+    :global(main:has(.post-row:hover)) .post-row:not(:hover) {
+      opacity: 0.5;
+    }
+
+    .post-row:hover :global(.bug) {
+      color: var(--link);
+    }
+  }
+
+  .post-row:focus-within :global(.bug) {
+    color: var(--link);
+  }
+
+  /* Phones: the date moves under the title, the title gets the full width. */
+  @media (max-width: 559px) {
+    .post-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .post-row time {
+      grid-column: 2;
+      font-size: 0.8125rem;
+    }
   }
 </style>
