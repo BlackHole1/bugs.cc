@@ -95,6 +95,11 @@ function renderList(items: TocEntry[]): string {
     const sectionOf = new Map<Element, HTMLAnchorElement>();
     let current: HTMLAnchorElement | undefined;
     for (const block of body.children) {
+      // The footnotes are not part of any section: as sidenotes
+      // (Sidenotes.astro) their box is laid over the whole post, so it is in
+      // the band at every scroll position and would light up the last
+      // heading whenever nothing else does, e.g. in the intro at the top.
+      if (block.matches('[data-footnotes]')) continue;
       let first = block.id ? links.get(block.id) : undefined;
       let last = first;
       if (!first) {
@@ -205,6 +210,7 @@ function renderList(items: TocEntry[]): string {
     };
 
     const lastLink = [...sectionOf.values()].at(-1);
+    const firstBlock = sectionOf.keys().next().value;
 
     const update = () => {
       // The last section is often too short to reach the observed band.
@@ -217,6 +223,12 @@ function renderList(items: TocEntry[]): string {
           setActive(link);
           return;
         }
+      }
+      // Nothing in the band belongs to a section. Above the first heading
+      // (the intro) no entry is current; in a gap between two blocks the
+      // last one stays.
+      if (firstBlock && firstBlock.getBoundingClientRect().top > window.innerHeight * 0.4) {
+        setActive(undefined);
       }
     };
 
