@@ -1,0 +1,345 @@
+/* Comments under a post (Comments.astro). The markup is chimein's
+   (packages/core/src/render.ts there); none of its own CSS is loaded, so this
+   is the whole look, in the tokens of global.css. It is written against
+   `.chimein` and not scoped, because the widget renders the same markup again
+   in the browser. */
+.chimein {
+  /* Contrast on --surface / --bg: 6.3 / 5.9 in light, 8.5 / 9.4 in dark. */
+  --danger: light-dark(#b3261e, #f0a199);
+
+  /* Always a box, also when the build left it empty: the loader waits for it
+     to come near the viewport. */
+  margin-top: 3.5rem;
+}
+
+.chimein [hidden] {
+  display: none !important;
+}
+
+.chimein ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chimein li,
+.chimein p {
+  margin: 0;
+}
+
+.chimein button,
+.chimein input,
+.chimein textarea {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.chimein button {
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Heading and count, like the head of a list page (`.page-head`). */
+.chimein-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chimein-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.chimein-count {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The form is one sheet: the text on top, the name and the button on a row
+   under a hairline. The footer's children join the form's grid, so an error
+   gets a row of its own below. */
+.chimein-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.chimein-form:has(:is(textarea, input):focus) {
+  border-color: var(--link);
+  box-shadow: 0 0 0 3px var(--selection);
+}
+
+.chimein-replying,
+.chimein-textarea,
+.chimein-error,
+.chimein-form noscript {
+  grid-column: 1 / -1;
+}
+
+.chimein-replying {
+  padding: 0.75rem 1rem 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Never below 16px: iOS zooms into a field with smaller text. */
+.chimein .chimein-textarea {
+  display: block;
+  width: 100%;
+  min-height: calc(3lh + 1.5rem);
+  max-height: 18lh;
+  padding: 0.75rem 1rem;
+  color: var(--heading);
+  font-size: 1rem;
+  resize: none;
+  field-sizing: content;
+}
+
+.chimein .chimein-input {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 1rem;
+  color: var(--heading);
+  font-size: 1rem;
+}
+
+.chimein :is(.chimein-textarea, .chimein-input):focus {
+  outline: none;
+}
+
+.chimein :is(.chimein-textarea, .chimein-input)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.chimein-fields,
+.chimein-form-footer > button {
+  border-top: 1px solid var(--hairline);
+}
+
+/* The placeholder says the same. */
+.chimein-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chimein-form-footer {
+  display: contents;
+}
+
+.chimein .chimein-button {
+  min-height: var(--tap);
+  padding: 0 1rem;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.chimein .chimein-button-ghost {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.chimein .chimein-button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* A reply has a cancel button next to the submit button. */
+.chimein-form[data-reply-to] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  margin-top: 0.5rem;
+}
+
+.chimein .chimein-error,
+.chimein .chimein-note {
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.875rem;
+}
+
+.chimein .chimein-error {
+  order: 1;
+  color: var(--danger);
+}
+
+.chimein .chimein-note {
+  color: var(--muted);
+}
+
+/* The thread: no cards, a hairline between comments, and the replies behind
+   a line like the one of the table of contents. */
+.chimein .chimein-list {
+  margin-top: 1rem;
+}
+
+.chimein-list > .chimein-comment {
+  padding: 1.25rem 0 0.5rem;
+  border-top: 1px solid var(--edge);
+}
+
+.chimein-list > .chimein-comment:first-child {
+  border-top: 0;
+}
+
+.chimein .chimein-replies {
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--edge);
+}
+
+.chimein-replies > .chimein-comment + .chimein-comment {
+  margin-top: 0.75rem;
+}
+
+.chimein-replies .chimein-replies {
+  margin-bottom: 0;
+}
+
+.chimein-avatar {
+  display: none;
+}
+
+.chimein-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.chimein-author {
+  color: var(--heading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chimein-time {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  --underline-rest: transparent;
+}
+
+.chimein-text {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.chimein .chimein-text p + p {
+  margin-top: 0.6em;
+}
+
+.chimein-mention {
+  --underline-rest: transparent;
+}
+
+.chimein-deleted,
+.chimein-empty,
+.chimein-comment[data-deleted] > .chimein-item .chimein-author {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.chimein-empty {
+  font-size: 0.9375rem;
+}
+
+.chimein-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Only a delete button, hidden: nothing to show, no gap. */
+.chimein-actions:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.chimein-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 1.5rem;
+  min-height: var(--tap);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur) var(--ease-out);
+}
+
+.chimein-action:active {
+  scale: var(--press);
+}
+
+.chimein-like-count:empty {
+  display: none;
+}
+
+.chimein-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: fill var(--dur-fast) var(--ease-out);
+}
+
+.chimein .chimein-like[aria-pressed='true'] {
+  color: var(--link);
+}
+
+.chimein-like[aria-pressed='true'] .chimein-icon {
+  fill: currentColor;
+}
+
+@media (hover: hover) {
+  .chimein .chimein-button:not(:disabled):hover,
+  .chimein .chimein-action:hover {
+    color: var(--heading);
+  }
+
+  .chimein .chimein-like:hover {
+    color: var(--link);
+  }
+
+  .chimein .chimein-delete:hover {
+    color: var(--danger);
+  }
+}
+
+/* After the first press it asks, the second one deletes. */
+.chimein .chimein-delete[data-armed] {
+  color: var(--danger);
+}
+
+@media print {
+  .chimein-form,
+  .chimein-actions,
+  .chimein:not(:has(.chimein-comment)) {
+    display: none;
+  }
+}

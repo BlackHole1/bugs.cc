@@ -33,6 +33,8 @@ export const SITE = {
     /** Must stay PostHog's own domain (toolbar, links into the app). */
     uiHost: 'https://eu.posthog.com',
   },
+  /** Comments: chimein on a Cloudflare Worker (cloudflare/chimein/); see src/components/Comments.astro. */
+  comments: { api: 'https://comments.bugs.cc' },
   /** Follow (follow.is) feed ownership challenge ids. Must stay exactly as-is. */
   follow: {
     userId: '67028119038586880',

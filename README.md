@@ -41,6 +41,26 @@ CI on pull requests and on pushes outside `main` sets up Node and bun with `void
 
 PostHog (EU Cloud, project `bugs.cc`) through the Cloudflare Worker at `t.bugs.cc`, so the browser never contacts a posthog.com host. A small inline loader (`src/components/Analytics.astro`) appends the hosted `array.js` only after the `load` event, in an idle slot, and once a prerendered page is actually shown, so it cannot delay the page. Config: `SITE.posthog` in `src/lib/site.ts`. Worker source: `cloudflare/posthog-proxy.worker.js`, deployed with `CLOUDFLARE_API_TOKEN=... vp dlx wrangler@latest deploy -c cloudflare/wrangler.toml` (the custom domain `t.bugs.cc` is a route in `cloudflare/wrangler.toml`). Not loaded by `vpr dev`; `vpr preview` reports as an internal user.
 
+## Comments
+
+[chimein](https://github.com/BlackHole1/chimein) on a Cloudflare Worker and a D1 database at `comments.bugs.cc`. Comments are public at once (no moderation), take an optional name and no email, can be liked, replied to, and deleted by whoever wrote them (from the same browser). One IP can post 2 comments a minute.
+
+- `cloudflare/chimein/`: the Worker. `index.js` has the options and the limit on posts (counted in D1, because Cloudflare's rate limit binding is only approximate), `wrangler.jsonc` the bindings and the limit on likes and deletions.
+- `src/components/Comments.astro`: the section under a post. `vpr build` writes the existing comments into the pages; the widget is fetched when the reader comes near the section and adds what is newer. If the Worker is down, the build still passes.
+- `src/styles/comments.css`: the whole look. chimein's own stylesheet is not loaded.
+
+Deploy from the repository root. The first command clones the chimein tag named in `wrangler.jsonc`; to upgrade, change the tag there, update the `@chimein-js/*` packages, and delete `cloudflare/chimein/.chimein/`.
+
+```sh
+vp dlx wrangler@latest deploy --dry-run -c cloudflare/chimein/wrangler.jsonc
+vp dlx wrangler@latest d1 migrations apply chimein --remote -c cloudflare/chimein/wrangler.jsonc
+vp dlx wrangler@latest deploy -c cloudflare/chimein/wrangler.jsonc
+```
+
+To work on it locally, use `--local` for the migrations, run `wrangler dev -c cloudflare/chimein/wrangler.jsonc --port 8787`, and start the site with `PUBLIC_COMMENTS_API=http://localhost:8787 vpr dev`.
+
+To remove a comment as the site owner, set the `ADMIN_TOKEN` secret on the Worker and use the [chimein CLI](https://github.com/BlackHole1/chimein/blob/main/cli/README.md).
+
 ## Writing posts
 
 Create `src/content/posts/<lang>/<slug>.md` (use `.mdx` when the post needs a component). The file name is the URL: `/posts/<slug>/` or `/zh/posts/<slug>/`.
