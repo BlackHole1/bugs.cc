@@ -2,6 +2,7 @@
 import Forward from '@lucide/astro/icons/forward';
 import { render } from 'astro:content';
 import Bug from '@/components/Bug.astro';
+import Comments from '@/components/Comments.astro';
 import JsonLd from '@/components/JsonLd.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import PostMeta from '@/components/PostMeta.astro';
@@ -159,6 +160,7 @@ const breadcrumbs = {
     prev={prev ? { href: pathOf(prev), title: prev.data.title } : undefined}
     next={next ? { href: pathOf(next), title: next.data.title } : undefined}
   />
+  <Comments lang={lang} page={path} />
   {hasFootnotes && <Sidenotes />}
   {hasImages && (
     <Lightbox

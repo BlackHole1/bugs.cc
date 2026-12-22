@@ -9,6 +9,8 @@
         "@astrojs/mdx": "^7.0.8",
         "@astrojs/rss": "^4.0.19",
         "@astrojs/sitemap": "^3.7.3",
+        "@chimein-js/astro": "^0.2.3",
+        "@chimein-js/widget": "^0.2.3",
         "@expressive-code/plugin-collapsible-sections": "^0.44.1",
         "@lucide/astro": "^1.34.0",
         "astro": "^7.2.6",
@@ -126,6 +128,12 @@
     "@bruits/satteri-win32-x64-msvc": ["@bruits/satteri-win32-x64-msvc@0.10.5", "", { "os": "win32", "cpu": "x64" }, "sha512-C3IfPvfvMXmlzBxaMPKFS1XiuV9pu2mC7YqkPk7PSvTgPZ8gbdASIpHpztDLvTTQjqZ0z1Ol8tK5X+V6XXC0wQ=="],
 
     "@capsizecss/unpack": ["@capsizecss/unpack@4.0.1", "", { "dependencies": { "fontkitten": "^1.0.3" } }, "sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ=="],
+
+    "@chimein-js/astro": ["@chimein-js/astro@0.2.3", "", { "dependencies": { "@chimein-js/core": "0.2.3" }, "peerDependencies": { "astro": ">=5.0.0" } }, "sha512-OvZdlGCWTFxRnYvYhQM/BG8ft99BBwFXU6YoXTe7j5WOmbsK/sKskl8ktGrhiootCfskTLQnHXpkaSeOhmYBfw=="],
+
+    "@chimein-js/core": ["@chimein-js/core@0.2.3", "", {}, "sha512-s95+Jr+EuzbxOC1YM25Z3LoJ9LXxbeYa3QniGMEODrqXGjIWnw7XGhkJN16Sch/j2tSKgHxipbI4jKZYBXq0xw=="],
+
+    "@chimein-js/widget": ["@chimein-js/widget@0.2.3", "", { "dependencies": { "@chimein-js/core": "0.2.3" } }, "sha512-u2f1jrFDE2Do19pRBe1BIrLQGHlvSxynFXxwYvzJzEjws5OjonurnXQVwxfhohjLfBk5fiO2BU+SfacDW4Jxfw=="],
 
     "@clack/core": ["@clack/core@1.4.3", "", { "dependencies": { "fast-wrap-ansi": "^0.2.0", "sisteransi": "^1.0.5" } }, "sha512-/kr3UWNtdJfxZtPgDqUOmG2pvwlmcLGheex5yiZKdwbzZJxhV+HMNR9QNmyY5cGwTNV6LrR7Jtp+KjhUAP1qBQ=="],
 

@@ -1,0 +1,26 @@
+// See "Comments" in README.md for how to deploy this.
+{
+  "name": "chimein",
+  "main": "index.js",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "routes": [{ "pattern": "comments.bugs.cc", "custom_domain": true }],
+  // Keep the tag on the version of the @chimein-js/* packages in package.json.
+  "build": {
+    "command": "test -d .chimein || git clone --quiet --depth 1 --branch v0.2.3 https://github.com/BlackHole1/chimein .chimein",
+    "cwd": "cloudflare/chimein",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chimein",
+      "database_id": "d0465c9d-ca1e-47cc-b120-27f9a4168f1e",
+      "migrations_dir": ".chimein/packages/worker/migrations",
+    },
+  ],
+  // Likes, and deletions of one's own comments, per IP. Posts are counted in
+  // index.js. `period` is in seconds and must be 10 or 60.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "7202", "simple": { "limit": 10, "period": 60 } },
+  ],
+}

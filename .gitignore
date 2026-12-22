@@ -24,3 +24,6 @@ bun.lockb
 # wrangler (cloudflare/wrangler.toml)
 .wrangler/
 .vitest/
+
+# chimein checkout (cloudflare/chimein/wrangler.jsonc)
+cloudflare/chimein/.chimein/

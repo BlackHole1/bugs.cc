@@ -4,7 +4,15 @@
   // reports, `bun run lint:md:fix` rewrites what is fixable. CLAUDE.md is a
   // symlink to AGENTS.md. `src/content/pages/` relaxes MD001 in its own file.
   "globs": ["**/*.{md,mdx}"],
-  "ignores": ["node_modules/**", "dist/**", ".astro/**", "public/**", ".lh/**", "CLAUDE.md"],
+  "ignores": [
+    "cloudflare/chimein/.chimein/**",
+    "node_modules/**",
+    "dist/**",
+    ".astro/**",
+    "public/**",
+    ".lh/**",
+    "CLAUDE.md",
+  ],
   "config": {
     "default": true,
     // Prose is not wrapped (oxfmt `proseWrap: preserve`).

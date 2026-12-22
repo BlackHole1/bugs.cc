@@ -1,0 +1,44 @@
+---
+/**
+ * The comments under a post: chimein (https://github.com/BlackHole1/chimein),
+ * served by our own Cloudflare Worker (cloudflare/chimein/).
+ *
+ * `astro build` downloads every comment once and writes them, with the form,
+ * into the pages, so they are readable without JavaScript. When the Worker
+ * cannot be reached the build goes on and leaves an empty section for the
+ * widget to fill.
+ *
+ * chimein's own stylesheet (48 KB, ten themes) and script tags are not used
+ * (`assets={false}`): they would put another host on the page's critical path.
+ * The look is `styles/comments.css`, under the theme name `bugs`, which
+ * chimein does not know and therefore leaves unstyled. The widget (11 KB
+ * gzipped) is an asset of this site, and the loader below only fetches it
+ * once the reader comes near the section, which is also when it asks the
+ * Worker for comments newer than the build. A prerendered page
+ * (`experimental.clientPrerender`) waits until it is shown; a link to one
+ * comment (`#chimein-<id>`) does not wait for the scroll, because the comment
+ * may not be in the built page yet.
+ */
+import ChimeinComments from '@chimein-js/astro/Comments.astro';
+// oxlint-disable-next-line import/default -- the linter does not know Vite's `?url`
+import widgetUrl from '@chimein-js/widget?url';
+import { useTranslations, type Lang } from '@/i18n';
+import { SITE } from '@/lib/site';
+import '@/styles/comments.css';
+
+export interface Props {
+  lang: Lang;
+  /** Site path of the post, the key its comments are stored under. */
+  page: string;
+}
+
+const { lang, page } = Astro.props;
+const t = useTranslations(lang);
+// Another Worker for local work, for example `wrangler dev` (README.md, Comments).
+const api: string = import.meta.env.PUBLIC_COMMENTS_API ?? SITE.comments.api;
+
+const loader = `(function(){var el=document.querySelector('[data-chimein]');if(!el)return;var load=function(){var s=document.createElement('script');s.type='module';s.src=${JSON.stringify(widgetUrl)};document.head.appendChild(s)};var watch=function(){if(location.hash.indexOf('#chimein-')===0||!('IntersectionObserver'in window))return load();var io=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting})){io.disconnect();load()}},{rootMargin:'800px 0px'});io.observe(el)};document.prerendering?document.addEventListener('prerenderingchange',watch,{once:true}):watch()})();`;
+---
+
+<ChimeinComments api={api} page={page} locale={t.htmlLang} theme="bugs" assets={false} />
+<script is:inline set:html={loader} />
