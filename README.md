@@ -61,6 +61,8 @@ To work on it locally, use `--local` for the migrations, run `wrangler dev -c cl
 
 To remove a comment as the site owner, set the `ADMIN_TOKEN` secret on the Worker and use the [chimein CLI](https://github.com/BlackHole1/chimein/blob/main/cli/README.md).
 
+A deleted comment, whether by its author or by the site owner, is gone from the widget at once, but its text stays in the HTML of pages built before that. Redeploy the site to remove it there too: `gh workflow run deploy.yml`, or the next push to `main`.
+
 ## Writing posts
 
 Create `src/content/posts/<lang>/<slug>.md` (use `.mdx` when the post needs a component). The file name is the URL: `/posts/<slug>/` or `/zh/posts/<slug>/`.
