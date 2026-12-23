@@ -7,7 +7,7 @@
   "routes": [{ "pattern": "comments.bugs.cc", "custom_domain": true }],
   // Keep the tag on the version of the @chimein-js/* packages in package.json.
   "build": {
-    "command": "test -d .chimein || git clone --quiet --depth 1 --branch v0.2.3 https://github.com/BlackHole1/chimein .chimein",
+    "command": "test -d .chimein || git clone --quiet --depth 1 --branch v0.3.1 https://github.com/BlackHole1/chimein .chimein",
     "cwd": "cloudflare/chimein",
   },
   "d1_databases": [
