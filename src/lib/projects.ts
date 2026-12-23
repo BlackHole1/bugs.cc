@@ -12,6 +12,7 @@ import KeyRound from '@lucide/astro/icons/key-round';
 import Keyboard from '@lucide/astro/icons/keyboard';
 import Mail from '@lucide/astro/icons/mail';
 import MessageSquare from '@lucide/astro/icons/message-square';
+import MessagesSquare from '@lucide/astro/icons/messages-square';
 import Plug from '@lucide/astro/icons/plug';
 import Regex from '@lucide/astro/icons/regex';
 import ScrollText from '@lucide/astro/icons/scroll-text';
@@ -186,6 +187,15 @@ export const PROJECT_GROUPS: readonly ProjectGroup[] = [
   {
     title: { en: 'Developer Tools', zh: '开发者工具' },
     projects: [
+      {
+        name: 'chimein',
+        icon: MessagesSquare,
+        repo: 'https://github.com/BlackHole1/chimein',
+        description: {
+          en: 'Self-hosted comments for personal blogs, on your own Cloudflare Worker and D1',
+          zh: '给个人博客用的自托管评论系统，跑在你自己的 Cloudflare Worker 和 D1 上',
+        },
+      },
       {
         name: 'passportsim',
         icon: Cpu,
