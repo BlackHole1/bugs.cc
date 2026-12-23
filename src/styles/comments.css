@@ -316,6 +316,19 @@
   fill: currentColor;
 }
 
+/* "Made with chimein", the last line of the section. */
+.chimein .chimein-credit {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: end;
+}
+
+.chimein-credit a {
+  color: inherit;
+  --underline-rest: transparent;
+}
+
 @media (hover: hover) {
   .chimein .chimein-button:not(:disabled):hover,
   .chimein .chimein-action:hover {
@@ -339,6 +352,7 @@
 @media print {
   .chimein-form,
   .chimein-actions,
+  .chimein-credit,
   .chimein:not(:has(.chimein-comment)) {
     display: none;
   }
