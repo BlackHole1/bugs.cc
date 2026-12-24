@@ -49,7 +49,7 @@ PostHog (EU Cloud, project `bugs.cc`) through the Cloudflare Worker at `t.bugs.c
 - `src/components/Comments.astro`: the section under a post. `vpr build` writes the existing comments into the pages; the widget is fetched when the reader comes near the section and adds what is newer. If the Worker is down, the build still passes.
 - `src/styles/comments.css`: the whole look. chimein's own stylesheet is not loaded.
 
-Deploy from the repository root. The first command clones the chimein tag named in `wrangler.jsonc`; to upgrade, change the tag there, update the `@chimein-js/*` packages, and delete `cloudflare/chimein/.chimein/`.
+Deploy from the repository root. The first command clones the chimein tag named in `wrangler.jsonc` and builds its admin page; to upgrade, change the tag there, update the `@chimein-js/*` packages, and delete `cloudflare/chimein/.chimein/`.
 
 ```sh
 vp dlx wrangler@latest deploy --dry-run -c cloudflare/chimein/wrangler.jsonc
@@ -59,7 +59,7 @@ vp dlx wrangler@latest deploy -c cloudflare/chimein/wrangler.jsonc
 
 To work on it locally, use `--local` for the migrations, run `wrangler dev -c cloudflare/chimein/wrangler.jsonc --port 8787`, and start the site with `PUBLIC_COMMENTS_API=http://localhost:8787 vpr dev`.
 
-To remove a comment as the site owner, set the `ADMIN_TOKEN` secret on the Worker and use the [chimein CLI](https://github.com/BlackHole1/chimein/blob/main/cli/README.md).
+To remove a comment as the site owner, sign in at <https://comments.bugs.cc/admin/> with the `ADMIN_TOKEN` secret of the Worker, or use the [chimein CLI](https://github.com/BlackHole1/chimein/blob/main/cli/README.md).
 
 A deleted comment, whether by its author or by the site owner, is gone from the widget at once, but its text stays in the HTML of pages built before that. Redeploy the site to remove it there too: `gh workflow run deploy.yml`, or the next push to `main`.
 

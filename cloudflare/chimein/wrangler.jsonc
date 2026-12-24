@@ -5,11 +5,17 @@
   "compatibility_date": "2026-11-20",
   "workers_dev": false,
   "routes": [{ "pattern": "comments.bugs.cc", "custom_domain": true }],
+  // Clones chimein and builds its admin page, unless an earlier run got to the
+  // end (`.built`). The build needs chimein's own `vp`: the one in PATH belongs to
+  // this site.
   // Keep the tag on the version of the @chimein-js/* packages in package.json.
   "build": {
-    "command": "test -d .chimein || git clone --quiet --depth 1 --branch v0.3.1 https://github.com/BlackHole1/chimein .chimein",
+    "command": "test -f .chimein/.built || (rm -rf .chimein && git clone --quiet --depth 1 --branch v0.4.0 https://github.com/BlackHole1/chimein .chimein && cd .chimein && vp install --frozen-lockfile && ./node_modules/.bin/vp run @chimein-js/worker#assets && touch .built)",
     "cwd": "cloudflare/chimein",
   },
+  // The admin page at /admin/, and chimein's own widget files, which the site does
+  // not use. index.js answers everything else.
+  "assets": { "directory": ".chimein/packages/worker/public" },
   "d1_databases": [
     {
       "binding": "DB",
