@@ -5,6 +5,8 @@
   // symlink to AGENTS.md. `src/content/pages/` relaxes MD001 in its own file.
   "globs": ["**/*.{md,mdx}"],
   "ignores": [
+    // Claude Code worktrees: full checkouts with their own node_modules.
+    ".claude/worktrees/**",
     "cloudflare/chimein/.chimein/**",
     "node_modules/**",
     "dist/**",
