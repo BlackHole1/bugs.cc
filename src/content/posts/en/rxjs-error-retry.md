@@ -183,8 +183,8 @@ Use the `defer` operator. Here's what it does.
 So you can write:
 
 ```typescript
-const getInfo: AxiosPromise = axios.get('http://xxx.com')
-const exp = defer(() => getInfo)
+const getInfo = (): AxiosPromise => axios.get('http://xxx.com')
+const example = defer(() => getInfo())
   .retryWhen(err => {
     return err.scan((acc, curr) => {
       if (acc > 2) {
