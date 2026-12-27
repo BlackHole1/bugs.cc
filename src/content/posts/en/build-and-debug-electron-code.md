@@ -1,6 +1,6 @@
 ---
 title: Build / debug Electron source
-description: How to build and debug Electron source
+description: "Build Electron from source on macOS with full debug symbols, then debug it in CLion with LLDB, including the steps the official build docs get wrong."
 date: 2021-09-21T16:06:11+08:00
 tags:
   - electron

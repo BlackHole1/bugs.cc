@@ -1,6 +1,6 @@
 ---
 title: GitLab Runner service registration and job capture
-description: Reading the source to understand how GitLab Runner captures jobs
+description: "What gitlab-runner register, install and start do in the Go source, and how the runner keeps polling GitLab for new jobs through RequestJob."
 date: 2019-07-06T16:12:58+08:00
 tags:
   - gitlab

@@ -1,6 +1,6 @@
 ---
 title: Production deploy time checks with GitLab CI
-description: Decide whether to ship by checking the current time
+description: "Block production deploys during risky hours and days with a GitLab CI job that compares the current time against CI variables and fails the pipeline."
 date: 2019-07-06T16:10:32+08:00
 tags:
   - ci/cd

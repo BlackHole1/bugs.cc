@@ -1,6 +1,6 @@
 ---
-title: Podman basics and how it talks to containers
-description: How Podman talks to containers
+title: "How Podman works: machine, gvproxy and win-sshproxy"
+description: "How the podman command reaches libpod inside the machine VM: SSH on Windows, gvproxy on macOS, and win-sshproxy.exe forwarding the API over a named pipe."
 date: 2023-08-07T18:21:14+08:00
 tags:
   - podman

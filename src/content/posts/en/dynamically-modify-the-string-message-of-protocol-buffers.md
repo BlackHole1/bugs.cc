@@ -1,6 +1,6 @@
 ---
 title: Dynamically modifying a Protocol Buffers string message
-description: Dynamically modifying an already-encoded pb message
+description: "How to replace a string field in an already encoded Protocol Buffers message with Go: find the placeholder bytes, then rewrite the length and the value."
 date: 2021-05-27T16:02:30+08:00
 tags:
   - protobuf

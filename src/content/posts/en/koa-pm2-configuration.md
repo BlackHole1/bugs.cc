@@ -1,6 +1,6 @@
 ---
 title: pm2 configuration for Vue+Koa
-description: Using pm2 to manage a Vue frontend and a Koa backend
+description: "A pm2.json that starts a Vue dev server and a Koa backend with one npm command, restarts Koa when its files change, and keeps separate logs."
 date: 2017-11-07T21:37:00+08:00
 tags:
   - nodejs

@@ -1,6 +1,6 @@
 ---
 title: Analyze the axios source to find out why you can't use all and spread
-description: Find why some APIs don't work by reading Axios source
+description: "Why all, spread, CancelToken and isCancel are missing on an axios.create() instance, traced through the axios source, with a one-line __proto__ workaround."
 date: 2018-04-14T13:37:29+08:00
 tags:
   - javascript

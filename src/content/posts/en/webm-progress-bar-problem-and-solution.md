@@ -1,6 +1,6 @@
 ---
-title: Webm progress bar issue, analysis and a fix
-description: Why it happens, and how to fix it
+title: "Fix MediaRecorder WebM files that can't seek (Duration: N/A)"
+description: "WebM files recorded with MediaRecorder have no duration, so the progress bar can't seek. Three JavaScript workarounds, plus an ffmpeg copy that fixes the file."
 date: 2019-05-21T15:30:21+08:00
 tags:
   - javascript

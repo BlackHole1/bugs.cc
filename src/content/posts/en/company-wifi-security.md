@@ -1,6 +1,6 @@
 ---
 title: Company Wi-Fi security
-description: Companies generally don't take Wi-Fi security seriously enough. This post outlines some problems that show up when Wi-Fi is left unmanaged.
+description: "Why WPA/WPA2 plus a web login page doesn't protect a company network, how portable Wi-Fi sticks make it worse, and fixes such as 802.1X."
 date: 2016-12-13T11:00:48+08:00
 tags:
   - wireless security

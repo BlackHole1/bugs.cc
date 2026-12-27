@@ -1,6 +1,6 @@
 ---
 title: Notes on bypassing WAFs (Web Application Firewalls)
-description: A few tricks for bypassing a WAF
+description: "WAF bypass techniques: case swapping, junk characters, encoding, WebKit parser quirks, an Nginx and Apache misconfiguration, and spoofed HTTP headers."
 date: 2016-08-20T19:04:31+08:00
 tags:
   - web security

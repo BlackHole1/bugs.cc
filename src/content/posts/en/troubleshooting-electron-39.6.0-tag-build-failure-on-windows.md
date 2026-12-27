@@ -1,5 +1,6 @@
 ---
 title: Troubleshooting Electron 39.6.0 Tag Build Failure on Windows
+description: "Electron 39.6.0 fails to build on Windows when depot_tools and the source tree are on different drives, because siso drops the drive letter. Cause and fix."
 date: 2026-03-10T16:07:00+08:00
 tags:
   - electron

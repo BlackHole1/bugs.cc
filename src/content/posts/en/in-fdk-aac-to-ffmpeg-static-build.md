@@ -1,6 +1,6 @@
 ---
 title: From the fdk_aac encoder to automated static FFmpeg builds
-description: Integrating the libfdk_aac encoder into FFmpeg, and using a free gitlab-runner to automatically statically compile FFmpeg
+description: "Extracting AAC from an MP4 gave the wrong duration until I switched to libfdk_aac. How to build a static FFmpeg that includes it on GitLab CI."
 date: 2019-07-15T10:20:57+08:00
 tags:
   - ffmpeg

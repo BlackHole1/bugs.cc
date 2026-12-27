@@ -1,6 +1,6 @@
 ---
 title: Some ideas based on URLProtocol attacks
-description: Some attack ideas that use URLProtocol
+description: "How Windows URL protocol handlers launch local apps from the browser, and how a replaced AliWangWang handler could turn such a link into a backdoor."
 date: 2017-03-26T16:33:52+08:00
 tags:
   - web security
