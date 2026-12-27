@@ -1,6 +1,6 @@
 ---
 title: Error retry in RxJS
-description: "Retry failed requests in RxJS with retry and retryWhen, add a delay and a retry limit, and use defer so that a Promise can be retried too."
+description: "Retry failed requests in RxJS with retry and retryWhen: set the retry count, log and delay each retry, and combine the two to stop after a limit."
 date: 2019-01-12T18:52:05+08:00
 tags:
   - javascript
