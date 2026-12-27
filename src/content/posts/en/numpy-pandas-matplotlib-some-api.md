@@ -1,6 +1,6 @@
 ---
 title: "Some NumPy, Pandas, and Matplotlib APIs"
-description: Notes on some NumPy, Pandas, and Matplotlib APIs
+description: "Short code examples for NumPy arrays, Pandas DataFrames and Matplotlib charts: creating, indexing, sorting and merging data, then plotting it."
 date: 2017-11-12T21:04:48+08:00
 tags:
   - python

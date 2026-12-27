@@ -1,6 +1,6 @@
 ---
 title: Some thoughts on implementing image drag-and-drop and paste with vue-simplemde
-description: Listen to drop and paste events to add image drag-and-drop and paste in vue-simplemde
+description: "vue-simplemde has no image upload by drag or paste. Add it by handling the CodeMirror drop and paste events and uploading the image files."
 date: 2018-04-12T11:00:12+08:00
 tags:
   - javascript

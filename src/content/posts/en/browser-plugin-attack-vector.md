@@ -1,6 +1,6 @@
 ---
 title: Browser plugin attack vectors
-description: Browser plugins have many privileged APIs. With those APIs you can do things that were not possible before. This post is only a starting point.
+description: "Four ways attackers get a malicious browser plugin installed, the hidden Maxthon APIs that leak private data, and what an installed plugin can do."
 date: 2016-10-05T20:35:52+08:00
 tags:
   - web security

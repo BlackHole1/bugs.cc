@@ -1,6 +1,6 @@
 ---
 title: Flexible scheduling of a k8s cluster based on task volume
-description: Flexible scheduling of a k8s cluster based on task volume, to save resources
+description: "A Go scheduler built on client-go that creates Kubernetes Jobs from database rows, waits while Pods are Pending, caps the Job count and deletes finished Jobs."
 date: 2019-08-20T14:55:19+08:00
 tags:
   - k8s

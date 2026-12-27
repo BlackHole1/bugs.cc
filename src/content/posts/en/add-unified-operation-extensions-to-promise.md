@@ -1,6 +1,6 @@
 ---
 title: Add a unified operation extension to Promise
-description: Add a callback that always runs, success or failure, and knows the previous state
+description: "Add a Promise.prototype.unified method that runs one callback on both resolve and reject, with the state and the data, so shared code isn't written twice."
 date: 2018-01-06T17:34:21+08:00
 tags:
   - javascript

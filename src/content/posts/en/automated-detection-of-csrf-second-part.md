@@ -1,6 +1,6 @@
 ---
 title: Automated CSRF detection (part 2)
-description: Automatically detect CSRF with a browser extension
+description: "Build a Chrome extension that detects CSRF by testing whether the target checks the Referer header, to cut the false positives of the first version."
 date: 2016-06-23T23:49:34+08:00
 tags:
   - web security

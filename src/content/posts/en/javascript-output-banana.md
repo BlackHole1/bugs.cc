@@ -1,6 +1,6 @@
 ---
 title: "Why ('b' + 'a' + + 'a' + 'a').toLowerCase() prints banana"
-description: Step-by-step walkthrough of why it prints banana
+description: "Unary plus binds tighter than addition, so + 'a' becomes NaN, and concatenation turns that NaN into a string. The JavaScript rules behind it, step by step."
 date: 2019-08-15T18:35:26+08:00
 tags:
   - javascript

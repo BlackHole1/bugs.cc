@@ -1,6 +1,6 @@
 ---
 title: "Reading notes: From Lucene to Elasticsearch: full-text search in practice"
-description: Notes cover only the Elasticsearch search parts
+description: "Elasticsearch query DSL examples to run in Kibana Dev Tools: match, match_phrase, multi_match, term, range, wildcard, fuzzy and bool queries."
 date: 2018-12-30T22:52:05+08:00
 tags:
   - elasticsearch

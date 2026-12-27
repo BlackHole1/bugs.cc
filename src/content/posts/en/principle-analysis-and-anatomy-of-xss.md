@@ -1,6 +1,6 @@
 ---
 title: XSS principles, dissected
-description: XSS principles, part 1
+description: "How reflected XSS works in a small PHP page, how to craft a payload for the HTML context it lands in, and how to get past simple filters."
 date: 2016-05-30T11:27:07+08:00
 tags:
   - web security

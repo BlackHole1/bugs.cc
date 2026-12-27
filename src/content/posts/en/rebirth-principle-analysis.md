@@ -1,6 +1,6 @@
 ---
 title: How server-side recording works
-description: The idea behind server-side recording, and some pitfalls I hit
+description: "Record a web page to WebM on a server, audio included: Puppeteer with xvfb, chrome.tabCapture without a user gesture, and MediaRecorder."
 date: 2019-12-07T15:02:14+08:00
 tags:
   - rebirth

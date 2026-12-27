@@ -1,6 +1,6 @@
 ---
 title: How to log in to Thunder under Debian
-description: When you open Thunder (Xunlei) with Wine on Linux, login does not work. This post uses Wireshark to solve that.
+description: "Thunder (Xunlei) runs under Wine on Debian, but the login captcha can show up blank. Capture the captcha image with Wireshark, export it and log in."
 date: 2016-08-24T13:08:47+08:00
 tags:
   - linux

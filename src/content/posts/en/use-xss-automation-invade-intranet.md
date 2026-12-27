@@ -1,6 +1,6 @@
 ---
 title: Automated XSS intranet invasion
-description: Probe and break into the intranet with WebRTC
+description: "How XSS can reach an intranet from the victim's browser: get internal IPs through WebRTC, find hosts with port 80 open, and identify the CMS they run."
 date: 2016-12-14T22:40:25+08:00
 tags:
   - web security

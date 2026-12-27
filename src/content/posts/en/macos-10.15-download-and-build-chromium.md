@@ -1,6 +1,6 @@
 ---
 title: Download and build Chromium on macOS 10.15
-description: Notes on downloading and building Chromium on macOS 10.15
+description: "Fetch Chromium with --no-history, then fix the NaCl SDK and Metal errors that break gn gen and the build on macOS 10.15, with the exact args and code change."
 date: 2020-03-31T15:50:24+08:00
 tags:
   - chromium

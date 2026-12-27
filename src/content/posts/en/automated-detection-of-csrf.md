@@ -1,6 +1,6 @@
 ---
 title: Automated CSRF detection
-description: Automatically detect CSRF with a browser extension
+description: "How a browser extension can spot forms open to CSRF: skip search and login forms, forms without a submit button, and forms with a token or captcha."
 date: 2016-06-15T20:49:37+08:00
 tags:
   - web security
