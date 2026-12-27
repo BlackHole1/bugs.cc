@@ -189,8 +189,8 @@ example.subscribe({
 那么我们就可以把代码写成下面这样:
 
 ```typescript
-const getInfo: AxiosPromise = axios.get('http://xxx.com')
-const exp = defer(() => getInfo)
+const getInfo = (): AxiosPromise => axios.get('http://xxx.com')
+const example = defer(() => getInfo())
   .retryWhen(err => {
     return err.scan((acc, curr) => {
       if (acc > 2) {
