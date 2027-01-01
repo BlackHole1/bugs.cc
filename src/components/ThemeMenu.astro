@@ -1,0 +1,240 @@
+---
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+import SunMoon from '@lucide/astro/icons/sun-moon';
+import { useTranslations, type Lang } from '@/i18n';
+import { SITE } from '@/lib/site';
+
+/**
+ * Theme menu in the nav: a button with the icon of the current choice opens
+ * a short list, `auto` (the default: follow the OS), `light` and `dark`.
+ * The choice is stored in `localStorage.theme` as `light` or `dark`, and
+ * removed for `auto`; the inline script in Base.astro reads it before first
+ * paint and sets `data-theme` on `<html>`, `auto` when nothing valid is
+ * stored. Without JavaScript the button is hidden (global.css,
+ * `:root:not([data-theme])`) and the page follows the OS through
+ * `color-scheme: light dark`.
+ *
+ * The list is a native popover (`popovertarget` opens and closes it and
+ * gives the focus back), placed under its button in
+ * CSS. Its roles are those of an ARIA menu of radio items, and the script
+ * below adds the keys that go with them: arrows, Home and End.
+ *
+ * The script also applies the choice: it stores it and updates the
+ * attribute, `<meta name="color-scheme">`, `theme-color` and the checked
+ * item. When that changes what the page looks like, it happens inside a view
+ * transition in which every block of the page turns over by itself
+ * (lib/theme-flip.ts). A change of the OS scheme is followed; another tab's
+ * choice is picked up through the `storage` event; a page shown from the
+ * back/forward cache or the Speculation Rules prerender (which ran the head
+ * script earlier, possibly with a stale value) re-reads the stored theme.
+ */
+export interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const choices = [
+  { theme: 'auto', label: t.nav.themeAuto, Icon: SunMoon },
+  { theme: 'light', label: t.nav.themeLight, Icon: Sun },
+  { theme: 'dark', label: t.nav.themeDark, Icon: Moon },
+];
+---
+
+<button
+  type="button"
+  class="nav-link theme-button"
+  popovertarget="theme-menu"
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-label={t.nav.theme}
+  title={t.nav.theme}
+  data-theme-button
+  data-color-light={SITE.themeColor.light}
+  data-color-dark={SITE.themeColor.dark}
+>
+  <!-- The three icons share one grid cell; global.css shows the current one. -->
+  <span class="theme-icons" aria-hidden="true">
+    {choices.map(({ theme, Icon }) => (
+      <Icon class={`nav-icon theme-icon-${theme}`} size={18} focusable="false" />
+    ))}
+  </span>
+</button>
+<div id="theme-menu" class="theme-menu" popover role="menu" aria-label={t.nav.theme}>
+  {choices.map(({ theme, label, Icon }) => (
+    <button
+      type="button"
+      class="theme-choice"
+      role="menuitemradio"
+      aria-checked="false"
+      tabindex="-1"
+      data-theme-choice={theme}
+    >
+      <Icon class={`nav-icon theme-icon-${theme}`} size={16} aria-hidden="true" focusable="false" />
+      {label}
+    </button>
+  ))}
+</div>
+
+<script>
+  import { prepareFlip } from '@/lib/theme-flip';
+
+  type Scheme = 'light' | 'dark';
+  type Theme = 'auto' | Scheme;
+
+  const isScheme = (value: unknown): value is Scheme => value === 'light' || value === 'dark';
+  const toTheme = (value: unknown): Theme => (isScheme(value) ? value : 'auto');
+
+  /** The stored choice; `auto` when there is none or storage is unavailable. */
+  const stored = (): Theme => {
+    try {
+      return toTheme(localStorage.getItem('theme'));
+    } catch {
+      return 'auto';
+    }
+  };
+  const store = (theme: Theme) => {
+    try {
+      if (theme === 'auto') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', theme);
+    } catch {
+      // Private mode with storage disabled: the choice lasts for this page.
+    }
+  };
+
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-button]');
+  const menu = document.querySelector<HTMLElement>('#theme-menu');
+  if (button && menu) {
+    const root = document.documentElement;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const schemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const items = [...menu.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
+
+    /** The choice on the page now (kept even when storage is disabled). */
+    const current = (): Theme => toTheme(root.dataset.theme);
+    /** What a choice looks like: `auto` is whatever the OS shows. */
+    const scheme = (theme: Theme): Scheme => {
+      if (theme !== 'auto') return theme;
+      return media.matches ? 'dark' : 'light';
+    };
+
+    const animated = () => 'startViewTransition' in document && !reducedMotion.matches;
+
+    const apply = (theme: Theme) => {
+      root.dataset.theme = theme;
+      // The browser's hint follows the override (`light dark` follows the OS).
+      if (schemeMeta) schemeMeta.content = theme === 'auto' ? 'light dark' : theme;
+      if (meta) {
+        const { colorDark, colorLight } = button.dataset;
+        meta.content = (scheme(theme) === 'dark' ? colorDark : colorLight) ?? '';
+      }
+      for (const item of items) {
+        item.setAttribute('aria-checked', String(item.dataset.themeChoice === theme));
+      }
+    };
+
+    /** Counts the choices: one that had to wait gives way to a newer one. */
+    let latest = 0;
+    /** Take over the stored choice; it is newer than one still waiting here. */
+    const sync = () => {
+      latest++;
+      apply(stored());
+    };
+    /** The transition on screen; an older one, cut short, must not clean up after it. */
+    let running: ViewTransition | undefined;
+    const choose = async (theme: Theme) => {
+      const turn = ++latest;
+      store(theme);
+      const change = () => {
+        // The browser runs this a little later: a newer choice may be in place.
+        if (turn === latest) apply(theme);
+        menu.hidePopover();
+      };
+      // Same look (`auto` to the scheme the OS has): nothing to turn over.
+      const plain = scheme(theme) === scheme(current()) || !animated();
+      const flip = plain ? null : await prepareFlip(button);
+      if (turn !== latest) return;
+      if (!flip) {
+        change();
+        return;
+      }
+      // The menu closes inside the change, so it turns over with the page.
+      flip.unmount();
+      root.dataset.themeSwitch = '';
+      const transition = document.startViewTransition(() => {
+        change();
+        flip.mount();
+      });
+      running = transition;
+      transition.ready.then(
+        () => flip.run(scheme(theme) === 'dark'),
+        () => {},
+      );
+      await transition.finished.catch(() => {});
+      if (running !== transition) return;
+      running = undefined;
+      flip.unmount();
+      delete root.dataset.themeSwitch;
+    };
+
+    for (const item of items) {
+      item.addEventListener('click', () => void choose(toTheme(item.dataset.themeChoice)));
+      // One highlight for pointer and keyboard.
+      item.addEventListener('pointermove', () => item.focus({ preventScroll: true }));
+    }
+
+    /** Whether the menu was opened with the keyboard, and so takes the focus. */
+    let enter = false;
+    button.addEventListener('click', (event) => {
+      enter = event.detail === 0;
+    });
+    button.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      enter = true;
+      if (menu.matches(':popover-open')) focusCurrent();
+      else menu.showPopover({ source: button });
+    });
+    const focusCurrent = () =>
+      items.find((item) => item.getAttribute('aria-checked') === 'true')?.focus();
+    menu.addEventListener('toggle', (event) => {
+      button.setAttribute('aria-expanded', String(event.newState === 'open'));
+      if (event.newState !== 'open') return;
+      if (enter) focusCurrent();
+      enter = false;
+      // The reader is about to choose: have the animation ready by then.
+      if (animated()) void prepareFlip(button);
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') {
+        menu.hidePopover();
+        return;
+      }
+      const index = items.findIndex((item) => item === document.activeElement);
+      const target = {
+        ArrowDown: index + 1,
+        ArrowUp: index - 1,
+        Home: 0,
+        End: -1,
+      }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      items.at(target % items.length)?.focus();
+    });
+
+    // What `auto` looks like depends on the OS; re-apply the choice the page has.
+    media.addEventListener('change', () => apply(current()));
+    window.addEventListener('storage', (event) => {
+      if (event.key === null || event.key === 'theme') sync();
+    });
+    document.addEventListener('prerenderingchange', sync);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) sync();
+    });
+    sync();
+  }
+</script>

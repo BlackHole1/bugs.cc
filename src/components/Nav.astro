@@ -1,14 +1,14 @@
 ---
 import Search from '@lucide/astro/icons/search';
 import LanguageSwitch from '@/components/LanguageSwitch.astro';
-import ThemeToggle from '@/components/ThemeToggle.astro';
+import ThemeMenu from '@/components/ThemeMenu.astro';
 import { useTranslations, type Lang } from '@/i18n';
 import { postsIndexUrl, projectsIndexUrl, searchUrl } from '@/lib/url';
 
 /**
  * The site navigation, in the bar at the top (global.css `.site-nav`): the
  * pages as plain text links, then search (an icon, `/` goes there too), the
- * language switch and the theme toggle. Home is the site name in the
+ * language switch and the theme menu. Home is the site name in the
  * header; the feed is in the footer. The current page's link carries a mark
  * that slides to the next page's link during the page transition.
  */
@@ -66,7 +66,7 @@ const search = searchUrl(lang);
       <LanguageSwitch lang={lang} href={switchHref} fallback={switchFallback} />
     </li>
     <li>
-      <ThemeToggle lang={lang} />
+      <ThemeMenu lang={lang} />
     </li>
   </ul>
 </nav>

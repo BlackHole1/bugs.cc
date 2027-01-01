@@ -1,6 +1,6 @@
 # bugs.cc
 
-Kevin Cui's personal blog. An Astro 7 static site, English and Chinese, light and dark themes (OS preference plus a toggle), hosted on GitHub Pages (`bugs.cc`).
+Kevin Cui's personal blog. An Astro 7 static site, English and Chinese, light and dark themes (OS preference plus a menu), hosted on GitHub Pages (`bugs.cc`).
 
 ## Setup
 

@@ -43,7 +43,8 @@ export interface UIStrings {
     noTranslation: string;
     /** `(opens in a new tab)` hint, also appended to external links in prose. */
     externalLink: string;
-    /** Accessible names of the theme toggle: what pressing it switches to. */
+    /** Name of the theme menu and its button, then the three choices in it. */
+    theme: string;
     themeAuto: string;
     themeLight: string;
     themeDark: string;
