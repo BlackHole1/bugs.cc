@@ -1,8 +1,8 @@
 /* Design tokens. Two neutral ladders (no blue or purple tint) with one green
    accent, picked by `color-scheme` through `light-dark()`: the light ladder is
    light grey, the dark one near-black. `<html data-theme>` (set before first
-   paint by the inline script in Base.astro from localStorage; cycled by
-   ThemeToggle.astro) pins the scheme when `light` or `dark`; `auto` (the
+   paint by the inline script in Base.astro from localStorage; changed by
+   ThemeMenu.astro) pins the scheme when `light` or `dark`; `auto` (the
    default) and no JavaScript at all follow the OS through
    `color-scheme: light dark`. Every text token is at
    or above WCAG 4.5:1 on the surfaces it sits on (computed 2026-10-24, on
@@ -573,72 +573,181 @@ main,
   }
 }
 
-/* Theme toggle (ThemeToggle.astro): a button of the navigation showing the
-   icon of the current state (sun-and-moon for `auto`, sun for `light`, moon
-   for `dark`). It needs JavaScript, which also sets `data-theme`; without it
-   nothing is rendered and the page follows the OS through `color-scheme`.
-
-   The three icons share one grid cell and the state is a transition: the
-   current icon sits upright, the other two are faded, shrunk and turned a
-   quarter, one each way. Which way follows the cycle auto, light, dark,
-   auto: the icon that comes next in it waits at +90deg, the previous one at
-   -90deg, so when the button advances the old icon turns out one way and
-   the new one turns in from the other, like a wheel, and going the other
-   way round (the cycle runs backwards on a light OS) the wheel turns
-   backwards. Nothing animates on first paint: `data-theme` is set before
-   the first style computation. The global reduced-motion rule above
-   flattens the transition to an instant swap. */
-:root:not([data-theme]) .site-nav li:has(> .theme-toggle) {
+/* Theme menu (ThemeMenu.astro): a button of the navigation showing the icon
+   of the current choice (sun-and-moon for `auto`, sun for `light`, moon for
+   `dark`) and a small chevron, and the list it opens. It needs JavaScript,
+   which also sets `data-theme`; without it (or without popovers) nothing is
+   rendered and the page follows the OS through `color-scheme`. */
+:root:not([data-theme]) .site-nav li:has(> .theme-button) {
   display: none;
 }
 
-.theme-toggle {
-  padding: 0;
+@supports not selector(:popover-open) {
+  .site-nav li:has(> .theme-button) {
+    display: none;
+  }
 }
 
-.theme-toggle-icons {
+.theme-button {
+  gap: 0.35rem;
+}
+
+.theme-button::after {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.7;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.theme-button[aria-expanded='true'] {
+  color: var(--heading);
+}
+
+.theme-icons {
   display: grid;
   width: 1.125rem;
   height: 1.125rem;
   pointer-events: none;
 }
 
-.theme-toggle-icons .nav-icon {
+.theme-icons .nav-icon {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    transform var(--dur) var(--ease-out);
 }
 
 /* Optical centring: the ink of `sun-moon` (moon body lower left, rays upper
    right) and of `moon` sits below and left of the box centre, by 1.3 and 0.8
    of the 24 viewBox units (measured from rendered pixels), so the icon
-   seemed to jump when the state changed. `translate` composes with the
-   `transform` of the transition and stays out of it. */
-.theme-toggle-auto {
+   seemed to jump when the choice changed. */
+.theme-icon-auto {
   translate: 5% -5%;
 }
 
-.theme-toggle-moon {
+.theme-icon-dark {
   translate: 3% -3%;
 }
 
-/* The two icons that are not the current state: the next one in the cycle
-   waits a quarter turn clockwise, the previous one counter-clockwise. */
-:root[data-theme='auto'] .theme-toggle-sun,
-:root[data-theme='light'] .theme-toggle-moon,
-:root[data-theme='dark'] .theme-toggle-auto {
-  opacity: 0;
-  transform: rotate(90deg) scale(0.5);
+:root:not([data-theme='auto']) .theme-icons .theme-icon-auto,
+:root:not([data-theme='light']) .theme-icons .theme-icon-light,
+:root:not([data-theme='dark']) .theme-icons .theme-icon-dark {
+  visibility: hidden;
 }
 
-:root[data-theme='auto'] .theme-toggle-moon,
-:root[data-theme='light'] .theme-toggle-auto,
-:root[data-theme='dark'] .theme-toggle-sun {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.5);
+/* The list, under its button and flush with the column's edge. The button is
+   its implicit anchor (`popovertarget`). Without anchor positioning the same
+   place is worked out from the bar, which never leaves the top. */
+.theme-menu {
+  min-width: 9.5rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+  inset: var(--header-h) max(var(--gutter), calc((100% - var(--width)) / 2 + var(--gutter))) auto
+    auto;
+}
+
+@supports (position-area: block-end) {
+  .theme-menu {
+    inset: auto;
+    /* Flush with the icon, not with the button's padding. */
+    margin-inline-end: 0.6rem;
+    position-area: block-end span-inline-start;
+  }
+}
+
+.theme-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  line-height: 1.2;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-choice .nav-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.theme-choice:hover,
+.theme-choice:focus {
+  background: var(--zebra);
+  color: var(--heading);
+}
+
+.theme-choice:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.theme-choice:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The current choice: a square block, like the ones the page turns over in. */
+.theme-choice[aria-checked='true'] {
+  color: var(--heading);
+}
+
+.theme-choice[aria-checked='true']::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-start: auto;
+  background: var(--link);
+}
+
+@media (pointer: coarse) {
+  .theme-choice {
+    min-height: var(--tap);
+  }
+}
+
+@media (forced-colors: active) {
+  .theme-choice[aria-checked='true']::after {
+    background: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-menu {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 0.12s var(--ease-out),
+      translate 0.12s var(--ease-out),
+      display 0.12s,
+      overlay 0.12s;
+    transition-behavior: allow-discrete;
+  }
+
+  .theme-menu:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .theme-menu:popover-open {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
 }
 
 /* A post's bug (Bug.astro, lib/bug.ts): a pixel sprite in the text colour,
@@ -707,57 +816,52 @@ main,
   animation-duration: 0.12s;
 }
 
-/* The theme switch wipes the whole page (`data-theme-switch`, below): every
-   named part rides in the page snapshot instead of moving on its own. */
-:root[data-theme-switch] * {
+/* The theme switch turns the whole page over, block by block
+   (lib/theme-flip.ts explains the effect; ThemeMenu.astro keeps
+   `data-theme-switch` on <html> while it runs). Every named part rides in the
+   page snapshot instead of moving on its own, and nothing fades from one
+   theme's colours to the other's underneath. */
+:root[data-theme-switch] *,
+:root[data-theme-switch] *::before,
+:root[data-theme-switch] *::after {
   view-transition-name: none !important;
+  transition: none !important;
 }
 
-/* The page follows the toggle with a wipe: ThemeToggle.astro wraps the
-   change in a same-document view transition and keeps `data-theme-switch`
-   on <html> while it runs, so the two snapshots of the page are the whole
-   animation and the tokens above stay as they are. The new page comes down
-   over the old one like a blind, behind an edge that fades over 48% of the
-   viewport (24% each side of the line; anything sharper cuts through lines
-   of text). The line is a registered custom property because a gradient
-   stop does not interpolate on its own; it runs from one feather above the
-   top to one below the bottom so the first and last frames are the plain
-   old and new page. The default snapshot animations (a cross-fade in
-   `plus-lighter`) are turned off so the wipe is the only thing happening.
-   The attribute keeps this out of the cross-document transitions
+/* The canvas with the turning blocks has a layer of its own, above the page. */
+.theme-flip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+:root[data-theme-switch] .theme-flip {
+  view-transition-name: theme-flip !important;
+}
+
+/* The two snapshots do not fade: the new one lies over the old one and its
+   mask lets through the blocks that have turned. The mask is a sheet of
+   frames, one pixel per block, moved along one frame per step by the
+   `theme-flip` keyframes; the script writes those and the `--flip-*` values,
+   as they depend on the window. It repeats downwards: on phones the snapshot
+   can be taller than the viewport, behind the browser's own bars. The
+   attribute keeps all this out of the cross-document transitions
    (`@view-transition` above), which keep their cross-fade; with reduced
-   motion the script does not start a transition at all. Chosen 2026-08-28
-   over a clockwise sweep, a circle and a diagonal wipe. */
-@property --theme-wipe {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
+   motion the script does not start a transition at all. */
 :root[data-theme-switch]::view-transition-old(root),
-:root[data-theme-switch]::view-transition-new(root) {
+:root[data-theme-switch]::view-transition-new(root),
+:root[data-theme-switch]::view-transition-group(theme-flip),
+:root[data-theme-switch]::view-transition-new(theme-flip) {
   animation: none;
   mix-blend-mode: normal;
 }
 
 :root[data-theme-switch]::view-transition-new(root) {
-  mask-image: linear-gradient(
-    #000 0%,
-    #000 calc(var(--theme-wipe) - 24%),
-    transparent calc(var(--theme-wipe) + 24%),
-    transparent 100%
-  );
-  animation: theme-wipe 0.6s var(--ease-out) both;
-}
-
-@keyframes theme-wipe {
-  from {
-    --theme-wipe: -24%;
-  }
-
-  to {
-    --theme-wipe: 124%;
-  }
+  mask-image: var(--flip-mask);
+  mask-size: var(--flip-size);
+  mask-repeat: repeat-y;
+  image-rendering: pixelated;
+  animation: theme-flip var(--flip-duration) both;
 }
 
 main {

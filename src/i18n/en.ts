@@ -20,9 +20,10 @@ export const en: UIStrings = {
     rss: 'RSS',
     noTranslation: 'No Chinese version of this page',
     externalLink: 'opens in a new tab',
-    themeAuto: 'Follow the system theme',
-    themeLight: 'Switch to light theme',
-    themeDark: 'Switch to dark theme',
+    theme: 'Theme',
+    themeAuto: 'System',
+    themeLight: 'Light',
+    themeDark: 'Dark',
   },
 
   home: {

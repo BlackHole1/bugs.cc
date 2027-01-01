@@ -69,8 +69,8 @@ const switchFallback = switchHref === undefined && alternates[lang] !== undefine
  * on `data-theme`), and the `theme-color` of the scheme that results (`auto`
  * follows the OS). It runs right after the `color-scheme` meta. Kept
  * as one statement with no dependencies so a syntax error in a bundle can
- * never leave the page in the wrong scheme; ThemeToggle.astro owns the rest
- * (the button, OS changes while `auto`, prerendered and restored pages).
+ * never leave the page in the wrong scheme; ThemeMenu.astro owns the rest
+ * (the menu, OS changes while `auto`, prerendered and restored pages).
  */
 const themeScript =
   `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}` +

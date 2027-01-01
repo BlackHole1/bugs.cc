@@ -20,9 +20,10 @@ export const zh: UIStrings = {
     rss: 'RSS',
     noTranslation: '本页没有英文版',
     externalLink: '在新标签页打开',
-    themeAuto: '跟随系统主题',
-    themeLight: '切换到浅色主题',
-    themeDark: '切换到深色主题',
+    theme: '主题',
+    themeAuto: '跟随系统',
+    themeLight: '浅色',
+    themeDark: '深色',
   },
 
   home: {
