@@ -136,10 +136,14 @@ const choices = [
         item.setAttribute('aria-checked', String(item.dataset.themeChoice === theme));
       }
     };
-    const sync = () => apply(stored());
 
     /** Counts the choices: one that had to wait gives way to a newer one. */
     let latest = 0;
+    /** Take over the stored choice; it is newer than one still waiting here. */
+    const sync = () => {
+      latest++;
+      apply(stored());
+    };
     /** The transition on screen; an older one, cut short, must not clean up after it. */
     let running: ViewTransition | undefined;
     const choose = async (theme: Theme) => {

@@ -262,14 +262,21 @@ const build = async (trigger: Element, width: number, height: number, dpr: numbe
   const sheetCanvas = document.createElement('canvas');
   sheetCanvas.width = sheet.width;
   sheetCanvas.height = sheet.height;
-  sheetCanvas.getContext('2d')?.putImageData(sheet, 0, 0);
+  const context = sheetCanvas.getContext('2d');
+  if (!context) return null;
+  context.putImageData(sheet, 0, 0);
   // Decoded ahead, so the mask is there in the first frame.
   const blob = await new Promise<Blob | null>((resolve) => sheetCanvas.toBlob(resolve));
   if (!blob) return null;
   const url = URL.createObjectURL(blob);
   const image = new Image();
   image.src = url;
-  await image.decode();
+  try {
+    await image.decode();
+  } catch {
+    URL.revokeObjectURL(url);
+    return null;
+  }
 
   // On `::view-transition`, so only the pseudo-elements under it inherit them.
   const sheetStyle = new CSSStyleSheet();
